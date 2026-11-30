@@ -128,44 +128,6 @@
         .filter-select { padding: 6px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 11px; font-weight: 600; background: white; }
         .live-search-input { padding: 6px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 11px; width: 100%; }
 
-        /* SMART SEARCH & QUICK NOMINAL IN SETOR IURAN */
-        .search-warga-wrapper { position: relative; }
-        .dropdown-hasil-warga {
-            position: absolute; top: 100%; left: 0; right: 0; z-index: 50;
-            background: #ffffff; border: 1px solid #cbd5e1; border-top: none;
-            border-radius: 0 0 10px 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.12);
-            max-height: 230px; overflow-y: auto; display: none;
-        }
-        .item-hasil-warga {
-            padding: 10px 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer;
-            display: flex; justify-content: space-between; align-items: center; gap: 8px;
-        }
-        .item-hasil-warga:last-child { border-bottom: none; }
-        .item-hasil-warga:hover, .item-hasil-warga:active { background: #ecfdf5; }
-        .kartu-preview-peserta {
-            background: #f0fdf4; border: 1px solid #86efac; border-left: 4px solid #059669;
-            border-radius: 10px; padding: 10px 12px; margin-top: 8px;
-        }
-        .grid-tw-status {
-            display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 8px;
-        }
-        .pill-tw {
-            text-align: center; padding: 4px 2px; border-radius: 6px; font-size: 10px; font-weight: 700;
-        }
-        .pill-tw.lunas { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-        .pill-tw.belum { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-        .quick-nominal-group {
-            display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px;
-        }
-        .btn-quick-nom {
-            padding: 7px 4px; border: 1px solid #cbd5e1; background: #f8fafc;
-            border-radius: 7px; font-size: 11px; font-weight: 700; color: #334155;
-            cursor: pointer; transition: 0.15s; text-align: center;
-        }
-        .btn-quick-nom.active, .btn-quick-nom:active {
-            background: var(--primary-emerald); color: #ffffff; border-color: var(--primary-emerald);
-        }
-
         /* SIGNATURE */
         .signature-box { width: 100%; height: 130px; border: 2px dashed #cbd5e1; border-radius: 8px; background: #fafafa; display: block; touch-action: none; cursor: crosshair; }
 
@@ -259,9 +221,11 @@
             body.mode-cetak-log-aktif .kolom-layar-normal { display: none !important; }
 
             body.mode-cetak-data-warga-aktif { background: white !important; padding: 0 !important; }
+            body.mode-cetak-data-warga-aktif > *:not(#print-area-data-warga) { display: none !important; }
             body.mode-cetak-data-warga-aktif #print-area-data-warga { display: block !important; position: absolute; left: 0; top: 0; width: 100%; }
 
             body.mode-cetak-sk-aktif { background: white !important; padding: 10px !important; }
+            body.mode-cetak-sk-aktif > *:not(#form-sk-print-area) { display: none !important; }
             body.mode-cetak-sk-aktif #form-sk-print-area { display: block !important; width: 100% !important; position: absolute; left: 0; top: 0; padding: 20px; }
 
             body.mode-cetak-kartu-aktif { background: white !important; padding: 0 !important; }
@@ -334,7 +298,7 @@
 <div class="panel-backup-native">
     <p>☁️ Firebase Cloud Sync Aktif (Data Tersimpan Online)</p>
     <div class="btn-backup-group">
-        <button class="btn-ekspor-nat" onclick="eksporBackupDataSistem()">💾 Download Backup CSV</button>
+        <button class="btn-ekspor-nat" onclick="eksporBackupDataSistem()">💾 Download Backup JSON</button>
         <button class="btn-impor-lapangan" onclick="pemicuImporLapangan()">📥 Impor Offline Lapangan</button>
         <input type="file" id="input-file-lapangan-json" accept=".json" style="display: none;" onchange="prosesImporLaporanLapangan(event)">
     </div>
@@ -366,7 +330,7 @@
         <div class="card-native" style="border-left: 4px solid var(--primary-emerald);">
             <h3>🔍 Cek Cepat Kelayakan Santunan</h3>
             <div style="display: flex; gap: 6px; margin-bottom: 10px;">
-                <input type="text" id="cari-identitas" class="form-control" placeholder="Masukkan Kode Buku...">
+                <input type="text" id="cari-identitas" class="form-control" placeholder="Masukkan Kode Buku / Nama...">
                 <button class="btn-action-sm bg-print" onclick="lacakKelayakanKK()" style="padding: 0 14px;">Cek</button>
             </div>
             <div id="box-hasil-lacak" class="result-box" style="display: none; padding: 10px; border-radius: 8px; font-size: 12px; margin-top: 8px;">
@@ -480,7 +444,7 @@
         <div class="card-native printable-panel">
             <div id="kop-buku-penagihan">
                 <div style="display: flex; align-items: center; justify-content: center; gap: 15px; border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 10px;">
-                    <img src="logo.png" alt="Logo Masjid" style="height: 60px; width: auto; object-fit: contain;">
+                    <img src="logo.png" alt="Logo Masjid" style="height: 60px; width: auto; object-fit: contain;" onerror="this.style.display='none'">
                     <div style="text-align: center;">
                         <h2 style="font-size: 16px; font-weight: bold; margin:0;">DEWAN KEMAKMURAN MASJID (DKM) JAMI AL-IKHLASH</h2>
                         <p id="kop-sub-judul" style="font-size: 12px; font-weight: bold; margin: 3px 0;">BUKU DAFTAR PENAGIHAN IURAN SOSKEM</p>
@@ -550,31 +514,28 @@
     <div id="tab-iuran" class="tab-content">
         <div class="card-native">
             <h3>💰 Form Input Setoran Iuran</h3>
-            <form id="form-setor-iuran" autocomplete="off">
+            <form id="form-setor-iuran">
                 <div class="form-group">
-                    <label>Filter Wilayah RW (Opsional)</label>
-                    <select id="setor-rw-pilihan" class="form-control" onchange="sinkronisasiPrefixSetoran()">
-                        <option value="SEMUA" selected>Semua RW (Otomatis Lintas RW)</option>
-                        <option value="RW 18">Khusus RW 18</option>
-                        <option value="RW 19">Khusus RW 19</option>
-                        <option value="RW 20">Khusus RW 20</option>
+                    <label>Wilayah Rukun Warga (RW)</label>
+                    <select id="setor-rw-pilihan" class="form-control" onchange="sinkronisasiPrefixSetoran()" required>
+                        <option value="RW 18">RW 18</option><option value="RW 19">RW 19</option><option value="RW 20">RW 20</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Cari Nama Kepala Keluarga atau Kode Buku</label>
-                    <div class="search-warga-wrapper">
-                        <input type="text" id="setor-kode-kk" class="form-control" placeholder="Ketik nama (mis: Ahmad) atau kode (mis: 004 / ISK19/004)..." oninput="cariWargaSetoran()" onfocus="cariWargaSetoran()">
-                        <div id="dropdown-hasil-warga" class="dropdown-hasil-warga"></div>
+                    <label>Kode Buku Peserta</label>
+                    <div class="form-row-prefix">
+                        <span id="label-prefix-setor" class="prefix-addon">ISK18/</span>
+                        <input type="text" id="setor-kode-kk" class="form-control" placeholder="004 atau 004-01" required style="text-transform: uppercase;" oninput="cekPreviewKK()">
                     </div>
-                    <div id="preview-kk"></div>
+                    <div id="preview-kk" style="font-size: 11px; margin-top: 4px; font-weight: 600;"></div>
                 </div>
                 <div class="form-group">
                     <label>Tanggal Pembayaran</label>
                     <input type="date" id="setor-tanggal" class="form-control" required>
                 </div>
                 <div class="form-group">
-                    <label>Mulai Periode Triwulan</label>
-                    <select id="setor-periode" class="form-control" onchange="perbaruiInfoAlokasiSetor()" required>
+                    <label>Periode Triwulan</label>
+                    <select id="setor-periode" class="form-control" required>
                         <option value="Triwulan 1 (Jan-Mar)">Triwulan 1 (Jan-Mar)</option>
                         <option value="Triwulan 2 (Apr-Jun)">Triwulan 2 (Apr-Jun)</option>
                         <option value="Triwulan 3 (Jul-Sep)">Triwulan 3 (Jul-Sep)</option>
@@ -583,29 +544,22 @@
                 </div>
                 <div class="form-group">
                     <label>Jumlah Setoran (Kelipatan Rp 25.000)</label>
-                    <input type="text" id="setor-nominal" class="form-control" value="Rp 25.000" onkeyup="this.value = formatRupiahKetik(this.value, 'Rp '); sinkronTombolNominalCepat(); perbaruiInfoAlokasiSetor();" required style="font-weight:bold; color:var(--primary-dark);">
-                    <div class="quick-nominal-group">
-                        <button type="button" class="btn-quick-nom active" data-nom="25000" onclick="pilihNominalCepat(25000, this)">1 TW (25rb)</button>
-                        <button type="button" class="btn-quick-nom" data-nom="50000" onclick="pilihNominalCepat(50000, this)">2 TW (50rb)</button>
-                        <button type="button" class="btn-quick-nom" data-nom="75000" onclick="pilihNominalCepat(75000, this)">3 TW (75rb)</button>
-                        <button type="button" class="btn-quick-nom" data-nom="100000" onclick="pilihNominalCepat(100000, this)">1 Thn (100rb)</button>
-                    </div>
-                    <div id="info-alokasi-setor" style="font-size: 11px; color: #047857; font-weight: 600; margin-top: 6px;">📌 Alokasi: Triwulan berjalan</div>
+                    <input type="text" id="setor-nominal" class="form-control" value="Rp 25.000" onkeyup="this.value = formatRupiahKetik(this.value, 'Rp ')" required style="font-weight:bold; color:var(--primary-dark);">
                 </div>
                 <div class="form-group">
-                    <label>Tanda Tangan Penyetor <span style="font-weight: 500; color: #64748b;">(Opsional — boleh dikosongkan)</span></label>
-                    <canvas id="signatureCanvas" class="signature-box" width="500" height="110"></canvas>
+                    <label>Tanda Tangan Penyetor *</label>
+                    <canvas id="signatureCanvas" class="signature-box" width="500" height="130"></canvas>
                     <input type="hidden" name="signature" id="signatureInput" />
                     <button type="button" id="clearSignatureBtn" style="margin-top:4px; padding:4px 8px; font-size:10px; background:#e2e8f0; border:none; border-radius:4px; font-weight:bold;">Hapus Tanda Tangan</button>
                 </div>
-                <button type="submit" class="btn-native">💾 Simpan Setoran Iuran</button>
+                <button type="submit" class="btn-native">Simpan Setoran Iuran</button>
             </form>
         </div>
 
         <div class="card-native printable-panel">
             <div id="print-area-header">
                 <div style="display: flex; align-items: center; justify-content: center; gap: 15px; border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 12px;">
-                    <img src="logo.png" alt="Logo Masjid" style="height: 65px; width: auto; object-fit: contain;">
+                    <img src="logo.png" alt="Logo Masjid" style="height: 65px; width: auto; object-fit: contain;" onerror="this.style.display='none'">
                     <div style="text-align: center;">
                         <h2 style="font-size: 16px; font-weight: 800; text-transform: uppercase; margin:0;">DEWAN KEMAKMURAN MASJID (DKM) JAMI AL-IKHLASH</h2>
                         <h3 style="font-size: 13px; font-weight: 700; margin: 3px 0 0 0; text-transform: uppercase; color: #1e293b;">UNIT PENGELOLA IDARAH SOSIAL KEMATIAN (SOSKEM)</h3>
@@ -703,7 +657,7 @@
 <div id="form-sk-print-area" style="font-family: 'Times New Roman', Times, serif; color: black; background: white; padding: 30px;">
     <!-- Kop Surat -->
     <div style="display: flex; align-items: center; justify-content: center; gap: 15px; border-bottom: 4px solid #000; padding-bottom: 10px; margin-bottom: 15px;">
-        <img src="logo.png" alt="Logo DKM" style="height: 65px; width: auto; object-fit: contain;">
+        <img src="logo.png" alt="Logo DKM" style="height: 65px; width: auto; object-fit: contain;" onerror="this.style.display='none'">
         <div style="text-align: center;">
             <h2 style="font-size: 18px; text-transform: uppercase; font-weight: bold; margin:0;">DEWAN KEMAKMURAN MASJID (DKM) JAMI AL-IKHLASH</h2>
             <h3 style="font-size: 14px; font-weight: bold; margin: 4px 0;">UNIT PENGELOLA IDARAH SOSIAL KEMATIAN (SOSKEM)</h3>
@@ -731,7 +685,7 @@
 
         <p><b>MEMUTUSKAN DAN MENETAPKAN:</b></p>
         <ol style="padding-left: 20px; margin-top:5px;">
-            <li>Menyetujui pencairan dana santunan duka cita sebesar <b>Rp 500.000</b> (<i>Delapan Ratus Lima Puluh Ribu Rupiah</i>) kepada ahli waris dari keluarga pemegang Kode Buku <b><span id="sk-data-kode2"></span></b>.</li>
+            <li>Menyetujui pencairan dana santunan duka cita sebesar <b>Rp 500.000</b> (<i>Lima Ratus Ribu Rupiah</i>) kepada ahli waris dari keluarga pemegang Kode Buku <b><span id="sk-data-kode2"></span></b>.</li>
             <li>Menginstruksikan kepada unit teknis lapangan agar segera memberikan santunan dan pelayanan <i>fardhu kifayah</i> sesuai dengan standar SOP SOSKEM DKM Jami Al-Ikhlash.</li>
         </ol>
         <p>Demikian Surat Keputusan ini dibuat dengan sebenar-benarnya untuk dipergunakan sebagaimana mestinya.</p>
@@ -755,7 +709,7 @@
 <!-- PRINT DATA WARGA -->
 <div id="print-area-data-warga" style="display:none; width:100%; font-family: sans-serif; background:white; color:black; padding:20px;">
     <div style="display: flex; align-items: center; justify-content: center; gap: 15px; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 15px;">
-        <img src="logo.png" alt="Logo DKM" style="height: 55px; width: auto; object-fit: contain;">
+        <img src="logo.png" alt="Logo DKM" style="height: 55px; width: auto; object-fit: contain;" onerror="this.style.display='none'">
         <div style="text-align: center;">
             <h2 style="font-size: 16px; font-weight: bold; margin:0;">LAPORAN DATA MASTER WARGA SOSKEM</h2>
             <p style="font-size: 12px; margin: 4px 0 0 0;" id="kop-wilayah-cetak-data"></p>
@@ -910,6 +864,22 @@
     const ADMIN_UTAMA_UID = "9gY0hukvnmgbPe1R36fanfQSyN02";
     let isFirebaseListenerActive = false;
 
+    function toArray(val) {
+        if (!val) return [];
+        if (Array.isArray(val)) return val.filter(Boolean);
+        if (typeof val === 'object') return Object.values(val).filter(Boolean);
+        return [];
+    }
+
+    function escapeHTML(str) {
+        return String(str == null ? '' : str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
     function togglePasswordLogin() {
         const inputPass = document.getElementById('login-password');
         if (!inputPass) return;
@@ -1002,6 +972,7 @@
     // 2. VARIABEL GLOBAL DATABASE
     const SALDO_AWAL_TERDAHULU = 18127500;
     const TARIF_PER_TRIWULAN = 25000;
+    const NOMINAL_SANTUNAN = 500000;
 
     let databaseKK = [];
     let databaseIuran = [];
@@ -1010,14 +981,7 @@
     
     let indeksEditTerpilih = null;
     let wargaWATerpilih = null;
-    let wargaSetorTerpilih = null;
     let chartKepatuhanObj = null;
-    const DAFTAR_TRIWULAN_RESMI = [
-        { value: "Triwulan 1 (Jan-Mar)", short: "TW 1" },
-        { value: "Triwulan 2 (Apr-Jun)", short: "TW 2" },
-        { value: "Triwulan 3 (Jul-Sep)", short: "TW 3" },
-        { value: "Triwulan 4 (Okt-Des)", short: "TW 4" }
-    ];
 
     let currentPageMaster = 1;
     let currentPageIuran = 1;
@@ -1049,8 +1013,6 @@
         const hariIni = new Date().toISOString().split('T')[0];
         if(document.getElementById('setor-tanggal')) document.getElementById('setor-tanggal').value = hariIni;
         
-        // tarikDataDariFirebase() otomatis dipanggil setelah login pengurus terverifikasi
-        
         sinkronisasiPrefixSetoran();
         setelDropdownTriwulanOtomatis();
         setupSignaturePad();
@@ -1060,25 +1022,27 @@
     function tarikDataDariFirebase() {
         if (isFirebaseListenerActive) return;
         isFirebaseListenerActive = true;
-        // .on() akan terus menguping perubahan di Cloud. Jika ada perubahan, layar otomatis update.
         db.ref('soskem_data').on('value', (snapshot) => {
             const dataCloud = snapshot.val();
             
             if (dataCloud) {
-                // Tarik data dari awan
-                databaseKK = dataCloud.master_kk || [];
-                databaseIuran = dataCloud.log_iuran || [];
-                databaseKlaim = dataCloud.log_klaim || [];
-                databasePemasukanLain = dataCloud.pemasukan_lain || [];
+                databaseKK = toArray(dataCloud.master_kk);
+                databaseIuran = toArray(dataCloud.log_iuran);
+                databaseKlaim = toArray(dataCloud.log_klaim);
+                databasePemasukanLain = toArray(dataCloud.pemasukan_lain);
             } else {
-                // JIKA AWAN KOSONG: Migrasikan data localStorage HP Bapak otomatis ke awan!
-                let localKK = JSON.parse(localStorage.getItem('soskem_master_kk')) || [];
+                let localKK = toArray(JSON.parse(localStorage.getItem('soskem_master_kk')));
                 if(localKK.length > 0) {
                     databaseKK = localKK;
-                    databaseIuran = JSON.parse(localStorage.getItem('soskem_log_iuran')) || [];
-                    databaseKlaim = JSON.parse(localStorage.getItem('soskem_log_klaim')) || [];
-                    databasePemasukanLain = JSON.parse(localStorage.getItem('soskem_pemasukan_lain')) || [];
-                    simpanKeCloud(); // Lempar ke Firebase
+                    databaseIuran = toArray(JSON.parse(localStorage.getItem('soskem_log_iuran')));
+                    databaseKlaim = toArray(JSON.parse(localStorage.getItem('soskem_log_klaim')));
+                    databasePemasukanLain = toArray(JSON.parse(localStorage.getItem('soskem_pemasukan_lain')));
+                    simpanKeCloud();
+                } else {
+                    databaseKK = [];
+                    databaseIuran = [];
+                    databaseKlaim = [];
+                    databasePemasukanLain = [];
                 }
             }
 
@@ -1105,41 +1069,32 @@
     function simpanKeCloud() {
         if (!auth.currentUser) {
             Swal.fire('Sesi Berakhir', 'Silakan login kembali untuk menyimpan data.', 'warning');
-            return;
+            return Promise.reject(new Error('Unauthenticated'));
         }
-        db.ref('soskem_data').set({
+        return db.ref('soskem_data').set({
             master_kk: databaseKK,
             log_iuran: databaseIuran,
             log_klaim: databaseKlaim,
             pemasukan_lain: databasePemasukanLain
         }).catch((err) => {
             Swal.fire('Gagal Menyimpan', 'Periksa izin akses atau koneksi internet: ' + err.message, 'error');
+            throw err;
         });
-        // Tidak perlu lagi memanggil fungsi render ulang, karena db.ref.on('value') otomatis terpancing.
     }
 
-
-    function getTriwulanKalenderSekarang() {
-        const bulanSekarang = new Date().getMonth() + 1;
-        if (bulanSekarang >= 4 && bulanSekarang <= 6) return "Triwulan 2 (Apr-Jun)";
-        if (bulanSekarang >= 7 && bulanSekarang <= 9) return "Triwulan 3 (Jul-Sep)";
-        if (bulanSekarang >= 10 && bulanSekarang <= 12) return "Triwulan 4 (Okt-Des)";
-        return "Triwulan 1 (Jan-Mar)";
-    }
 
     function setelDropdownTriwulanOtomatis() {
-        const targetValue = getTriwulanKalenderSekarang();
+        const bulanSekarang = new Date().getMonth() + 1;
+        let targetValue = "Triwulan 1 (Jan-Mar)";
+        if (bulanSekarang >= 4 && bulanSekarang <= 6) targetValue = "Triwulan 2 (Apr-Jun)";
+        else if (bulanSekarang >= 7 && bulanSekarang <= 9) targetValue = "Triwulan 3 (Jul-Sep)";
+        else if (bulanSekarang >= 10 && bulanSekarang <= 12) targetValue = "Triwulan 4 (Okt-Des)";
         
         const dropdown = document.getElementById('pilihan-triwulan-cetak');
         if (dropdown) dropdown.value = targetValue;
-
-        const dropdownSetor = document.getElementById('setor-periode');
-        if (dropdownSetor) dropdownSetor.value = targetValue;
         
         const dropdownIuran = document.getElementById('filter-cetak-periode-iuran');
         if (dropdownIuran) dropdownIuran.value = "SEMUA";
-
-        perbaruiInfoAlokasiSetor();
     }
 
     function pindahTabNative(indexTab, elBtn) {
@@ -1195,243 +1150,43 @@
         });
     }
 
-    function getDaftarTriwulanLunas(kodeWarga) {
-        const setLunas = new Set();
-        databaseIuran.forEach(item => {
-            if (item.kode && item.kode.toUpperCase() === String(kodeWarga).toUpperCase()) {
-                setLunas.add(item.periode);
-            }
-        });
-        return setLunas;
-    }
+    function cariJemaahDiRW(rw, inputVal) {
+        const angkaRW = rw.replace(/\D/g, '');
+        const inputAtas = inputVal.trim().toUpperCase();
+        const inputPad = /^\d+$/.test(inputAtas) ? inputAtas.padStart(3, '0') : inputAtas;
 
-    function pilihNominalCepat(nominal, btnEl) {
-        const inputNom = document.getElementById('setor-nominal');
-        if (inputNom) {
-            inputNom.value = formatRupiahKetik(String(nominal), 'Rp ');
-        }
-        document.querySelectorAll('.btn-quick-nom').forEach(b => b.classList.remove('active'));
-        if (btnEl) btnEl.classList.add('active');
-        perbaruiInfoAlokasiSetor();
-    }
-
-    function sinkronTombolNominalCepat() {
-        const nom = bersihkanFormatRupiah(document.getElementById('setor-nominal').value);
-        document.querySelectorAll('.btn-quick-nom').forEach(b => {
-            const target = parseInt(b.getAttribute('data-nom'), 10);
-            if (target === nom) b.classList.add('active');
-            else b.classList.remove('active');
-        });
-    }
-
-    function hitungRencanaAlokasi(periodeMulai, nominalInput) {
-        const susunanPeriode = DAFTAR_TRIWULAN_RESMI.map(t => t.value);
-        let indeksAwal = susunanPeriode.indexOf(periodeMulai);
-        if (indeksAwal < 0) indeksAwal = 0;
-
-        let sisaDana = nominalInput;
-        let hasil = [];
-
-        for (let i = indeksAwal; i < susunanPeriode.length; i++) {
-            if (sisaDana < TARIF_PER_TRIWULAN) break;
-            hasil.push({ periode: susunanPeriode[i], nominal: TARIF_PER_TRIWULAN });
-            sisaDana -= TARIF_PER_TRIWULAN;
-        }
-        if (sisaDana > 0) {
-            hasil.push({ periode: "Kompensasi Tahun Depan", nominal: sisaDana });
-        }
-        return hasil;
-    }
-
-    function perbaruiInfoAlokasiSetor() {
-        const infoEl = document.getElementById('info-alokasi-setor');
-        const periodeEl = document.getElementById('setor-periode');
-        const nomEl = document.getElementById('setor-nominal');
-        if (!infoEl || !periodeEl || !nomEl) return;
-
-        const nominalInput = bersihkanFormatRupiah(nomEl.value);
-        if (nominalInput < TARIF_PER_TRIWULAN) {
-            infoEl.style.color = '#dc2626';
-            infoEl.innerText = '⚠️ Nominal minimal Rp 25.000 (1 Triwulan).';
-            return;
-        }
-
-        const rencana = hitungRencanaAlokasi(periodeEl.value, nominalInput);
-        const labelRencana = rencana.map(r => r.periode.replace('Triwulan ', 'TW ')).join(' + ');
-
-        if (wargaSetorTerpilih) {
-            const setLunas = getDaftarTriwulanLunas(wargaSetorTerpilih.kode);
-            const bentrok = rencana.filter(r => setLunas.has(r.periode));
-            if (bentrok.length > 0) {
-                infoEl.style.color = '#dc2626';
-                infoEl.innerText = `⚠️ Perhatian: ${bentrok.map(b => b.periode.replace('Triwulan ', 'TW ')).join(', ')} sudah tercatat LUNAS!`;
-                return;
-            }
-        }
-
-        infoEl.style.color = '#047857';
-        infoEl.innerText = `📌 Alokasi (${rencana.length} pos): ${labelRencana}`;
-    }
-
-    function pilihWargaUntukSetoran(kodeWarga) {
-        const jemaah = databaseKK.find(item => item.kode && item.kode.toUpperCase() === String(kodeWarga).toUpperCase());
-        const dropdown = document.getElementById('dropdown-hasil-warga');
-        if (dropdown) dropdown.style.display = 'none';
-        if (!jemaah) return;
-
-        wargaSetorTerpilih = jemaah;
-        const inputCari = document.getElementById('setor-kode-kk');
-        const namaTampil = jemaah.nama && !jemaah.nama.startsWith("Keluarga ISK") ? jemaah.nama : `Keluarga ${jemaah.kode}`;
-        if (inputCari) inputCari.value = `${jemaah.kode} - ${namaTampil}`;
-
-        // Otomatis pilih triwulan paling awal yang BELUM lunas
-        const setLunas = getDaftarTriwulanLunas(jemaah.kode);
-        const twBelumLunas = DAFTAR_TRIWULAN_RESMI.find(t => !setLunas.has(t.value));
-        const dropdownPeriode = document.getElementById('setor-periode');
-        if (dropdownPeriode) {
-            dropdownPeriode.value = twBelumLunas ? twBelumLunas.value : getTriwulanKalenderSekarang();
-        }
-
-        renderKartuPreviewSetoran();
-        perbaruiInfoAlokasiSetor();
-    }
-
-    function resetPilihanWargaSetoran() {
-        wargaSetorTerpilih = null;
-        const inputCari = document.getElementById('setor-kode-kk');
-        if (inputCari) {
-            inputCari.value = '';
-            inputCari.focus();
-        }
-        const previewEl = document.getElementById('preview-kk');
-        if (previewEl) previewEl.innerHTML = '';
-        perbaruiInfoAlokasiSetor();
-    }
-
-    function renderKartuPreviewSetoran() {
-        const previewElement = document.getElementById('preview-kk');
-        if (!previewElement) return;
-        if (!wargaSetorTerpilih) {
-            previewElement.innerHTML = '';
-            return;
-        }
-
-        const j = wargaSetorTerpilih;
-        const setLunas = getDaftarTriwulanLunas(j.kode);
-        const namaTampil = j.nama && !j.nama.startsWith("Keluarga ISK") ? j.nama : `Keluarga ${j.kode}`;
-        const rtText = j.rt && j.rt !== "00" ? `RT ${j.rt}` : 'RT -';
-        const semuaLunas = DAFTAR_TRIWULAN_RESMI.every(t => setLunas.has(t.value));
-
-        const pillsHTML = DAFTAR_TRIWULAN_RESMI.map(t => {
-            const isLunas = setLunas.has(t.value);
-            return `<div class="pill-tw ${isLunas ? 'lunas' : 'belum'}">${t.short}: ${isLunas ? '✅ Lunas' : '❌ Belum'}</div>`;
-        }).join('');
-
-        previewElement.innerHTML = `
-            <div class="kartu-preview-peserta">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-                    <div>
-                        <div style="font-size:12px; font-weight:800; color:#0f2c23;">✅ ${namaTampil}</div>
-                        <div style="font-size:11px; color:#334155; margin-top:2px;">
-                            <b>${j.kode}</b> • ${j.rw} / ${rtText} • Jiwa: <b>${j.jiwa || '-'}</b>
-                        </div>
-                    </div>
-                    <button type="button" onclick="resetPilihanWargaSetoran()" style="background:#e2e8f0; border:none; border-radius:6px; padding:4px 8px; font-size:10px; font-weight:700; color:#334155; cursor:pointer;">✕ Ganti</button>
-                </div>
-                <div class="grid-tw-status">${pillsHTML}</div>
-                ${semuaLunas ? '<div style="margin-top:6px; font-size:10px; font-weight:700; color:#166534;">🎉 Seluruh Triwulan 1–4 tahun ini sudah LUNAS.</div>' : ''}
-            </div>
-        `;
-    }
-
-    function cariWargaSetoran() {
-        const inputEl = document.getElementById('setor-kode-kk');
-        const dropdown = document.getElementById('dropdown-hasil-warga');
-        const previewElement = document.getElementById('preview-kk');
-        if (!inputEl || !dropdown) return;
-
-        const rawVal = inputEl.value.trim();
-        if (wargaSetorTerpilih && !rawVal.toUpperCase().startsWith(wargaSetorTerpilih.kode.toUpperCase())) {
-            wargaSetorTerpilih = null;
-            if (previewElement) previewElement.innerHTML = '';
-            perbaruiInfoAlokasiSetor();
-        }
-
-        if (rawVal === '') {
-            dropdown.style.display = 'none';
-            if (!wargaSetorTerpilih && previewElement) previewElement.innerHTML = '';
-            return;
-        }
-
-        const rwFilter = document.getElementById('setor-rw-pilihan').value;
-        const q = rawVal.toUpperCase();
-        const qAngka = q.replace(/^0+/, '');
-
-        const kandidat = databaseKK.filter(item => {
+        return databaseKK.find(item => {
             if (!item.kode) return false;
-            if (rwFilter !== 'SEMUA' && item.rw !== rwFilter) return false;
-
-            const kodeUp = item.kode.toUpperCase();
-            const namaUp = (item.nama || '').toUpperCase();
-            const bagianNomor = kodeUp.includes('/') ? kodeUp.split('/')[1] : kodeUp;
-            const urutSaja = bagianNomor.split('-')[0].replace(/^0+/, '');
-
-            if (kodeUp.includes(q)) return true;
-            if (namaUp.includes(q)) return true;
-            if (qAngka && urutSaja === qAngka) return true;
+            let kodeBersih = item.kode.toUpperCase();
+            if (kodeBersih === `ISK${angkaRW}/${inputAtas}` || kodeBersih === `ISK${angkaRW}/${inputPad}`) return true;
+            if (kodeBersih.includes(`/${inputAtas}-`) || kodeBersih.includes(`/${inputPad}-`)) return true;
             return false;
-        }).sort((a, b) => a.kode.localeCompare(b.kode, undefined, { numeric: true }));
+        });
+    }
 
-        // Jika cocok persis 1 kode buku lengkap, langsung kunci pilihan
-        const exactKode = kandidat.find(k => k.kode.toUpperCase() === q);
-        if (exactKode && kandidat.length === 1) {
-            pilihWargaUntukSetoran(exactKode.kode);
-            return;
+    function cekPreviewKK() {
+        const inputVal = document.getElementById('setor-kode-kk').value.trim();
+        const previewElement = document.getElementById('preview-kk');
+        if (inputVal === '') { previewElement.innerHTML = ''; return; }
+
+        const rw = document.getElementById('setor-rw-pilihan').value;
+        const jemaah = cariJemaahDiRW(rw, inputVal);
+
+        if (jemaah) {
+            previewElement.style.color = '#059669';
+            previewElement.innerHTML = `✅ (${escapeHTML(jemaah.kode)}): ${escapeHTML(jemaah.nama || "Keluarga")} - Jiwa: ${escapeHTML(jemaah.jiwa || '-')}`;
+        } else {
+            previewElement.style.color = '#dc2626';
+            previewElement.innerHTML = `❌ Kode buku "${escapeHTML(inputVal)}" belum terdaftar.`;
         }
-
-        if (kandidat.length === 0) {
-            dropdown.innerHTML = `<div style="padding:10px 12px; font-size:11px; color:#dc2626; font-weight:600;">❌ Warga dengan nama/kode "${rawVal}" tidak ditemukan${rwFilter !== 'SEMUA' ? ' di ' + rwFilter : ''}.</div>`;
-            dropdown.style.display = 'block';
-            return;
-        }
-
-        dropdown.innerHTML = kandidat.slice(0, 15).map(w => {
-            const setLunas = getDaftarTriwulanLunas(w.kode);
-            const jmlLunas = DAFTAR_TRIWULAN_RESMI.filter(t => setLunas.has(t.value)).length;
-            const namaTampil = w.nama && !w.nama.startsWith("Keluarga ISK") ? w.nama : `Keluarga ${w.kode}`;
-            const statusRingkas = jmlLunas === 4
-                ? '<span style="background:#dcfce7; color:#166534; padding:2px 6px; border-radius:8px; font-size:9px; font-weight:700;">Lunas 4 TW</span>'
-                : `<span style="background:#fef3c7; color:#92400e; padding:2px 6px; border-radius:8px; font-size:9px; font-weight:700;">Lunas ${jmlLunas}/4 TW</span>`;
-
-            return `
-                <div class="item-hasil-warga" onclick="pilihWargaUntukSetoran('${w.kode}')">
-                    <div>
-                        <div style="font-size:12px; font-weight:700; color:#0f2c23;">${namaTampil}</div>
-                        <div style="font-size:10px; color:#64748b;"><b>${w.kode}</b> • ${w.rw}${w.rt && w.rt !== '00' ? ' / RT ' + w.rt : ''}</div>
-                    </div>
-                    <div>${statusRingkas}</div>
-                </div>
-            `;
-        }).join('');
-
-        dropdown.style.display = 'block';
     }
 
     function sinkronisasiPrefixSetoran() {
-        const dropdown = document.getElementById('dropdown-hasil-warga');
-        if (dropdown) dropdown.style.display = 'none';
-        if (document.getElementById('setor-kode-kk').value.trim() !== '') {
-            cariWargaSetoran();
-        }
+        const rwTerpilih = document.getElementById('setor-rw-pilihan').value;
+        const angkaRW = rwTerpilih.replace(/\D/g, '');
+        document.getElementById('label-prefix-setor').innerText = `ISK${angkaRW}/`;
+        cekPreviewKK();
     }
-
-    document.addEventListener('click', function(e) {
-        const wrapper = document.querySelector('.search-warga-wrapper');
-        const dropdown = document.getElementById('dropdown-hasil-warga');
-        if (wrapper && dropdown && !wrapper.contains(e.target)) {
-            dropdown.style.display = 'none';
-        }
-    });
 
     function generateKodeBukuOtomatis() {
         const rwTerpilih = document.getElementById('kk-rw').value;
@@ -1473,9 +1228,9 @@
         }
 
         databaseKK.push({ kode, rt, nama, wa, jiwa, rw });
-        simpanKeCloud(); // PENGGANTI localStorage
+        simpanKeCloud();
         
-        Swal.fire('Berhasil!', `Keluarga Disimpan ke Cloud!<br><b>${kode}</b>`, 'success');
+        Swal.fire('Berhasil!', `Keluarga Disimpan ke Cloud!<br><b>${escapeHTML(kode)}</b>`, 'success');
         document.getElementById('kk-nama').value = '';
         document.getElementById('kk-wa').value = '';
         document.getElementById('kk-jiwa').value = '';
@@ -1483,6 +1238,7 @@
 
     function bukaModalWA(index) {
         wargaWATerpilih = databaseKK[index];
+        if (!wargaWATerpilih) return;
         let namaTampil = wargaWATerpilih.nama && !wargaWATerpilih.nama.startsWith("Keluarga") ? wargaWATerpilih.nama : ("Keluarga " + wargaWATerpilih.kode);
         document.getElementById('wa-nama-warga').innerText = `${namaTampil} (${wargaWATerpilih.wa})`;
         document.getElementById('modalWA').style.display = 'flex';
@@ -1529,6 +1285,7 @@
     }
 
     function bukaModalEditKK(index) {
+        if (!databaseKK[index]) return;
         indeksEditTerpilih = index;
         const dataJemaah = databaseKK[index];
         document.getElementById('modal-label-kode').innerText = `Kode Buku: ${dataJemaah.kode}`;
@@ -1542,6 +1299,7 @@
     function tutupModalEdit() { document.getElementById('modalEditKK').style.display = 'none'; indeksEditTerpilih = null; }
 
     function simpanPembaruanKK() {
+        if (indeksEditTerpilih === null || !databaseKK[indeksEditTerpilih]) return;
         const rtBaru = document.getElementById('modal-input-rt').value;
         const namaBaru = document.getElementById('modal-input-nama').value.trim();
         const waBaru = document.getElementById('modal-input-wa').value.trim();
@@ -1573,130 +1331,83 @@
             });
         }
         
-        simpanKeCloud(); // PENGGANTI localStorage
+        simpanKeCloud();
         
         Swal.fire('Berhasil', 'Data tersinkronisasi di Firebase Cloud!', 'success');
         tutupModalEdit();
     }
 
-    function kirimBuktiSetoranWALangsung(jemaah, daftarPeriodeLunas, totalNominal, tanggalBayar) {
-        if (!jemaah || !jemaah.wa) return;
-        const nomorWaClean = normalizeWA(jemaah.wa);
-        const namaWarga = jemaah.nama && !jemaah.nama.startsWith("Keluarga ISK") ? jemaah.nama : ("Keluarga " + jemaah.kode);
-        const opsiTgl = { day: 'numeric', month: 'long', year: 'numeric' };
-        const tglDiterimaDKM = new Date().toLocaleDateString('id-ID', opsiTgl);
-        const tglPembayaran = tanggalBayar ? new Date(tanggalBayar).toLocaleDateString('id-ID', opsiTgl) : tglDiterimaDKM;
-        const rincianPeriode = daftarPeriodeLunas.join(', ');
-        const footerOtomatis = `\n\n_-- Pesan ini dikirim otomatis dari Server DKM Jami Al-Ikhlash --_`;
-
-        const pesanTeks = `Assalamu'alaikum Wr. Wb.\n\nJazakumullah khairan katsiran Bpk/Ibu *${namaWarga}* (${jemaah.kode}). Pembayaran iuran SOSKEM DKM Jami Al-Ikhlash telah kami terima dan tercatat di sistem cloud kami.\n\n📋 *Rincian Setoran:*\n- Periode Lunas : *${rincianPeriode}*\n- Nominal Setor : *Rp ${totalNominal.toLocaleString('id-ID')}*\n- Tgl Pembayaran : *${tglPembayaran}*\n- Diterima DKM : *${tglDiterimaDKM}*\n\nSemoga menjadi amal jariyah yang barokah. Aamiin.${footerOtomatis}`;
-
-        window.open(`https://wa.me/${nomorWaClean}?text=${encodeURIComponent(pesanTeks)}`, '_blank');
-    }
-
     // ============================================
     // SIMPAN SETORAN IURAN -> FIREBASE
     // ============================================
-    document.getElementById('form-setor-iuran').addEventListener('submit', async function(e) {
+    document.getElementById('form-setor-iuran').addEventListener('submit', function(e) {
         e.preventDefault();
-        const rwFilter = document.getElementById('setor-rw-pilihan').value;
-        const rawInput = document.getElementById('setor-kode-kk').value.trim();
-
-        let jemaahValid = wargaSetorTerpilih;
-        if (!jemaahValid && rawInput !== '') {
-            const q = rawInput.toUpperCase();
-            jemaahValid = databaseKK.find(item => {
-                if (!item.kode) return false;
-                if (rwFilter !== 'SEMUA' && item.rw !== rwFilter) return false;
-                const kodeUp = item.kode.toUpperCase();
-                if (kodeUp === q) return true;
-                if (rwFilter !== 'SEMUA') {
-                    const angkaRW = rwFilter.replace(/\D/g, '');
-                    if (kodeUp === `ISK${angkaRW}/${q}` || kodeUp.includes(`/${q}-`)) return true;
-                }
-                return false;
-            });
-        }
+        const rw = document.getElementById('setor-rw-pilihan').value;
+        const subKodeInput = document.getElementById('setor-kode-kk').value.trim().toUpperCase();
+        
+        let jemaahValid = cariJemaahDiRW(rw, subKodeInput);
 
         if (!jemaahValid) {
-            Swal.fire('Pilih Warga Terlebih Dahulu', 'Silakan ketik nama kepala keluarga atau kode buku, lalu pilih dari daftar yang muncul.', 'warning');
+            Swal.fire('Tidak Valid', `Kode buku "${subKodeInput}" tidak ditemukan di ${rw}.`, 'error');
             return;
         }
 
         const kodeLengkap = jemaahValid.kode;
-        const rwWarga = jemaahValid.rw;
         const tanggal = document.getElementById('setor-tanggal').value;
         const periodeInput = document.getElementById('setor-periode').value;
         const nominalInput = bersihkanFormatRupiah(document.getElementById('setor-nominal').value);
         const signature = document.getElementById('signatureInput').value.trim();
-
-        if (nominalInput < TARIF_PER_TRIWULAN) {
-            Swal.fire('Nominal Kurang', 'Minimal setoran iuran adalah Rp 25.000 (1 Triwulan).', 'warning');
+        
+        if (!signature) {
+            Swal.fire('Perhatian', 'Tanda tangan warga wajib diisi.', 'warning');
             return;
         }
 
-        const rencanaAlokasi = hitungRencanaAlokasi(periodeInput, nominalInput);
-        const setLunas = getDaftarTriwulanLunas(kodeLengkap);
-        const periodeBentrok = rencanaAlokasi.filter(r => setLunas.has(r.periode));
-
-        if (periodeBentrok.length > 0) {
-            const daftarBentrokText = periodeBentrok.map(b => b.periode).join(', ');
-            const konfirmDouble = await Swal.fire({
-                title: 'Periode Sudah Lunas!',
-                html: `Warga <b>${jemaahValid.nama || kodeLengkap}</b> sudah tercatat <b>LUNAS</b> pada:<br><b style="color:#dc2626;">${daftarBentrokText}</b><br><br>Tetap simpan sebagai catatan ganda, atau batalkan untuk mengganti periode?`,
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d97706',
-                cancelButtonColor: '#134e38',
-                confirmButtonText: 'Tetap Simpan',
-                cancelButtonText: 'Ganti Periode'
-            });
-            if (!konfirmDouble.isConfirmed) return;
+        if (nominalInput <= 0) {
+            Swal.fire('Perhatian', 'Nominal setoran harus lebih dari Rp 0.', 'warning');
+            return;
         }
 
-        rencanaAlokasi.forEach(pos => {
-            databaseIuran.push({
-                tanggal,
-                kode: kodeLengkap,
-                rw: rwWarga,
-                periode: pos.periode,
-                nominal: pos.nominal,
-                signature: signature || ''
-            });
-        });
+        let sisaDanaPeta = nominalInput;
+        const susunanPeriode = ["Triwulan 1 (Jan-Mar)", "Triwulan 2 (Apr-Jun)", "Triwulan 3 (Jul-Sep)", "Triwulan 4 (Okt-Des)"];
+        let indeksAwal = susunanPeriode.indexOf(periodeInput);
+
+        if (sisaDanaPeta >= TARIF_PER_TRIWULAN) {
+            databaseIuran.push({ tanggal, kode: kodeLengkap, rw, periode: susunanPeriode[indeksAwal], nominal: TARIF_PER_TRIWULAN, signature });
+            sisaDanaPeta -= TARIF_PER_TRIWULAN;
+        }
+
+        for (let i = indeksAwal + 1; i < susunanPeriode.length; i++) {
+            if (sisaDanaPeta < TARIF_PER_TRIWULAN) break;
+            databaseIuran.push({ tanggal, kode: kodeLengkap, rw, periode: susunanPeriode[i], nominal: TARIF_PER_TRIWULAN, signature });
+            sisaDanaPeta -= TARIF_PER_TRIWULAN;
+        }
+
+        if (sisaDanaPeta > 0) {
+            databaseIuran.push({ tanggal, kode: kodeLengkap, rw, periode: "Kompensasi Tahun Depan", nominal: sisaDanaPeta, signature });
+        }
 
         simpanKeCloud();
-
-        const namaWarga = jemaahValid.nama && !jemaahValid.nama.startsWith("Keluarga ISK") ? jemaahValid.nama : `Keluarga ${kodeLengkap}`;
-        const daftarPeriodeTeks = rencanaAlokasi.map(r => r.periode.replace('Triwulan ', 'TW '));
-        const punyaWA = Boolean(jemaahValid.wa && normalizeWA(jemaahValid.wa));
-
+        
         Swal.fire({
-            title: 'Setoran Tersimpan!',
-            html: `<b>${namaWarga}</b> (${kodeLengkap})<br>Periode: <b>${daftarPeriodeTeks.join(', ')}</b><br>Total: <b>Rp ${nominalInput.toLocaleString('id-ID')}</b>`,
+            title: 'Sukses',
+            html: `Pembayaran Berhasil Tersimpan di Cloud!<br>Rp ${nominalInput.toLocaleString('id-ID')} dialokasikan.`,
             icon: 'success',
-            confirmButtonColor: '#25d366',
-            confirmButtonText: punyaWA ? '📲 Kirim Bukti WA' : '➕ Isi No. WA Warga',
+            confirmButtonText: 'Kirim Info via WA',
             showCancelButton: true,
-            cancelButtonText: 'Selesai'
+            cancelButtonText: 'Tutup'
         }).then((result) => {
             if (result.isConfirmed) {
-                if (punyaWA) {
-                    kirimBuktiSetoranWALangsung(jemaahValid, daftarPeriodeTeks, nominalInput, tanggal);
-                } else {
-                    const indexWarga = databaseKK.findIndex(item => item.kode === kodeLengkap);
-                    if (indexWarga !== -1) bukaModalEditKK(indexWarga);
+                let indexWarga = databaseKK.findIndex(item => item.kode === kodeLengkap);
+                if(indexWarga !== -1) {
+                    bukaModalWA(indexWarga);
                 }
             }
         });
 
-        wargaSetorTerpilih = null;
         document.getElementById('setor-kode-kk').value = '';
+        document.getElementById('setor-nominal').value = 'Rp 25.000';
         document.getElementById('preview-kk').innerHTML = '';
-        pilihNominalCepat(25000, document.querySelector('.btn-quick-nom[data-nom="25000"]'));
-        document.getElementById('setor-periode').value = getTriwulanKalenderSekarang();
-        perbaruiInfoAlokasiSetor();
-
         const canvas = document.getElementById('signatureCanvas');
         canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
         document.getElementById('signatureInput').value = '';
@@ -1795,10 +1506,10 @@
             let badgeClass = status === 'LANCAR' ? 'lancar' : (status === 'BERJALAN' ? 'berjalan' : 'tunggak');
             let indexAsli = databaseKK.findIndex(x => x.kode === warga.kode);
             
-            let namaCetak = warga.nama && !warga.nama.startsWith("Keluarga ISK") ? warga.nama : (isSedangPrint ? "........................................." : "Keluarga " + warga.kode);
-            let noWaCetak = warga.wa ? `📱 ${warga.wa}` : (isSedangPrint ? "📱 ...................." : "");
-            let infoRtCetak = warga.rt && warga.rt !== "00" ? `RT ${warga.rt}` : (isSedangPrint ? "RT ........" : "");
-            let jiwaCetak = warga.jiwa ? warga.jiwa : (isSedangPrint ? "......" : "-");
+            let namaCetak = warga.nama && !warga.nama.startsWith("Keluarga ISK") ? escapeHTML(warga.nama) : (isSedangPrint ? "........................................." : "Keluarga " + escapeHTML(warga.kode));
+            let noWaCetak = warga.wa ? `📱 ${escapeHTML(warga.wa)}` : (isSedangPrint ? "📱 ...................." : "");
+            let infoRtCetak = warga.rt && warga.rt !== "00" ? `RT ${escapeHTML(warga.rt)}` : (isSedangPrint ? "RT ........" : "");
+            let jiwaCetak = warga.jiwa ? escapeHTML(warga.jiwa) : (isSedangPrint ? "......" : "-");
 
             let waButtonHTML = '';
             if (warga.wa) {
@@ -1818,9 +1529,9 @@
             tr.className = status === 'LANCAR' ? 'bukan-tunggakan' : 'termasuk-tunggakan';
             
             tr.innerHTML = `
-                <td style="font-weight: bold; text-align: center;">${warga.kode}</td>
+                <td style="font-weight: bold; text-align: center;">${escapeHTML(warga.kode)}</td>
                 <td><b>${namaCetak}</b> ${rtHtml}<br><small style="color: ${isSedangPrint ? '#000' : '#64748b'};">Jiwa: ${jiwaCetak} ${noWaCetak ? '| ' + noWaCetak : ''}</small></td>
-                <td class="kolom-layar-normal" style="text-align: center;"><span class="badge rw">${warga.rw}</span></td>
+                <td class="kolom-layar-normal" style="text-align: center;"><span class="badge rw">${escapeHTML(warga.rw)}</span></td>
                 <td class="kolom-cetak-lap" style="text-align: center;"><span class="${isSedangPrint ? '' : 'badge ' + badgeClass}" style="${isSedangPrint ? 'font-size:10px; font-weight:bold;' : ''}">${status}</span></td>
                 <td class="kolom-cetak-lap kotak-kecil" style="text-align: center;">▢</td>
                 <td class="kolom-cetak-lap gari-bawah" style="text-align: center;">Rp ........</td>
@@ -1888,7 +1599,6 @@
         let isSedangPrint = document.body.classList.contains('mode-cetak-log-aktif');
         
         let paginatedItems = isSedangPrint ? globalDataIuranFiltered : globalDataIuranFiltered.slice(startInd, startInd + rowsPerPage);
-        const escapeHTML = (str) => String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 
         paginatedItems.forEach((item, index) => {
             let urutAsli = isSedangPrint ? (index + 1) : (startInd + index + 1);
@@ -1904,7 +1614,7 @@
                 <tr>
                     <td style="text-align: center;">${urutAsli}</td>
                     <td style="font-weight: bold;">${escapeHTML(item.kode)}</td>
-                    <td style="text-align: center; font-size:11px;">${tglIndo}</td>
+                    <td style="text-align: center; font-size:11px;">${escapeHTML(tglIndo)}</td>
                     <td style="font-size:11px;">${escapeHTML(twSingkat)}</td>
                     <td style="text-align: right; white-space: nowrap;">Rp ${parseInt(item.nominal || 0).toLocaleString('id-ID')}</td>
                     <td class="kolom-layar-normal" style="text-align: center;">
@@ -1969,7 +1679,7 @@
             if (res.isConfirmed) {
                 if (indexAsli !== undefined && databaseIuran[indexAsli]) { 
                     databaseIuran.splice(indexAsli, 1); 
-                    simpanKeCloud(); // PENGGANTI localStorage
+                    simpanKeCloud();
                 }
             }
         });
@@ -1995,32 +1705,40 @@
             let nominalTampil = item.tipe === 'MASUK' ? `+ Rp ${item.nominal.toLocaleString('id-ID')}` : `- Rp ${item.nominal.toLocaleString('id-ID')}`;
             let warnaNominal = item.tipe === 'MASUK' ? '#059669' : '#dc2626';
 
+            let encJenis = encodeURIComponent(item.jenis || '');
+            let encKode = encodeURIComponent(item.kode || '');
+            let encTanggal = encodeURIComponent(item.tanggal || '');
+
             let btnHapus = '';
-            if(item.kategori === 'Pemasukan Lain') btnHapus = `<button class="btn-hapus" onclick="hapusArusKas('MASUK', '${item.jenis}', '${item.tanggal}', ${item.nominal})">X</button>`;
-            else if (item.kategori === 'Pengeluaran') btnHapus = `<button class="btn-hapus" onclick="hapusArusKas('KELUAR', '${item.kode}', '${item.tanggal}', ${item.nominal})">X</button>`;
+            if(item.kategori === 'Pemasukan Lain') btnHapus = `<button class="btn-hapus" onclick="hapusArusKas('MASUK', '${encJenis}', '${encTanggal}', ${item.nominal}, '${encJenis}')">X</button>`;
+            else if (item.kategori === 'Pengeluaran') btnHapus = `<button class="btn-hapus" onclick="hapusArusKas('KELUAR', '${encKode}', '${encTanggal}', ${item.nominal}, '${encJenis}')">X</button>`;
             else if (item.kategori === 'Iuran') btnHapus = `<span style="font-size:9px; color:#64748b;">Hapus di tab Iuran</span>`;
 
             tbody.innerHTML += `
                 <tr>
-                    <td>${item.tanggal}</td><td><b>${item.kode}</b></td><td class="kolom-layar-normal"><span class="badge rw">${item.rw || '-'}</span></td>
-                    <td><span class="${badgeStyle}">${item.jenis}</span></td><td style="white-space: nowrap;"><b style="color:${warnaNominal};">${nominalTampil}</b></td>
+                    <td>${escapeHTML(item.tanggal)}</td><td><b>${escapeHTML(item.kode)}</b></td><td class="kolom-layar-normal"><span class="badge rw">${escapeHTML(item.rw || '-')}</span></td>
+                    <td><span class="${badgeStyle}">${escapeHTML(item.jenis)}</span></td><td style="white-space: nowrap;"><b style="color:${warnaNominal};">${nominalTampil}</b></td>
                     <td style="white-space: nowrap;"><b style="color:#2563eb;">Rp ${saldoBerjalan.toLocaleString('id-ID')}</b></td><td class="kolom-layar-normal">${btnHapus}</td>
                 </tr>
             `;
         });
     }
 
-    function hapusArusKas(tipe, kode, tanggal, nominal) {
+    function hapusArusKas(tipe, encKode, encTanggal, nominal, encJenis) {
+        const kode = decodeURIComponent(encKode || '');
+        const tanggal = decodeURIComponent(encTanggal || '');
+        const jenis = decodeURIComponent(encJenis || '');
+
         Swal.fire({ title: 'Hapus dari Cloud?', icon: 'warning', showCancelButton: true }).then((res) => {
             if (res.isConfirmed) {
                 if(tipe === 'MASUK') {
-                    let idx = databasePemasukanLain.findIndex(x => x.tanggal === tanggal && x.keterangan === kode && x.nominal === nominal);
+                    let idx = databasePemasukanLain.findIndex(x => x.tanggal === tanggal && x.keterangan === kode && parseInt(x.nominal) === nominal);
                     if (idx !== -1) { databasePemasukanLain.splice(idx, 1); }
                 } else {
-                    let idx = databaseKlaim.findIndex(x => x.kode === kode && x.tanggal === tanggal && x.nominal === nominal);
+                    let idx = databaseKlaim.findIndex(x => x.kode === kode && x.tanggal === tanggal && parseInt(x.nominal) === nominal && (!jenis || x.jenis === jenis));
                     if (idx !== -1) { databaseKlaim.splice(idx, 1); }
                 }
-                simpanKeCloud(); // PENGGANTI localStorage
+                simpanKeCloud();
             }
         });
     }
@@ -2033,29 +1751,37 @@
         if (!box || !teks || !tombolArea) return;
         box.style.display = 'block'; teks.innerHTML = ''; tombolArea.innerHTML = '';
 
-        if (!input) { box.style.background = "#fef2f2"; teks.innerHTML = "⚠️ Masukkan Kode Buku."; return; }
-        const jemaah = databaseKK.find(item => item.kode.toUpperCase() === input);
-        if (!jemaah) { box.style.background = "#fffbeb"; teks.innerHTML = `❌ Data <b>"${input}"</b> tidak ditemukan.`; return; }
+        if (!input) { box.style.background = "#fef2f2"; teks.innerHTML = "⚠️ Masukkan Kode Buku atau Nama."; return; }
+        
+        let jemaah = databaseKK.find(item => item.kode && item.kode.toUpperCase() === input);
+        if (!jemaah) {
+            jemaah = databaseKK.find(item =>
+                (item.kode && item.kode.toUpperCase().includes(input)) ||
+                (item.nama && item.nama.toUpperCase().includes(input))
+            );
+        }
+        if (!jemaah) { box.style.background = "#fffbeb"; teks.innerHTML = `❌ Data <b>"${escapeHTML(input)}"</b> tidak ditemukan.`; return; }
 
         const triwulanAktif = document.getElementById('pilihan-triwulan-cetak').value;
         const status = hitungStatusIuranWarga(jemaah.kode, triwulanAktif);
-        let namaAman = jemaah.nama || ("Keluarga " + jemaah.kode);
+        let namaAman = escapeHTML(jemaah.nama || ("Keluarga " + jemaah.kode));
+        let kodeAman = escapeHTML(jemaah.kode);
 
         if (status === 'LANCAR') {
             box.style.background = "#ecfdf5";
-            teks.innerHTML = `<b>🟢 JEMAAH LAYAK KLAIM</b><br>${namaAman} (${jemaah.kode}) | Status: <b>LANCAR</b>`;
-            tombolArea.innerHTML = `<button class="btn-action-sm bg-excel" onclick="eksekusiPencairanSantunan('${jemaah.kode}', '${jemaah.rw}')">💸 Cairkan Rp 850.000</button><button class="btn-action-sm bg-print" onclick="siapkanDanCetakSK('${jemaah.kode}', '${jemaah.rw}')">🖨️ Cetak SK</button>`;
+            teks.innerHTML = `<b>🟢 JEMAAH LAYAK KLAIM</b><br>${namaAman} (${kodeAman}) | Status: <b>LANCAR</b>`;
+            tombolArea.innerHTML = `<button class="btn-action-sm bg-excel" onclick="eksekusiPencairanSantunan('${kodeAman}', '${escapeHTML(jemaah.rw)}')">💸 Cairkan Rp ${NOMINAL_SANTUNAN.toLocaleString('id-ID')}</button><button class="btn-action-sm bg-print" onclick="siapkanDanCetakSK('${kodeAman}', '${escapeHTML(jemaah.rw)}')">🖨️ Cetak SK</button>`;
         } else {
             box.style.background = "#fef2f2";
-            teks.innerHTML = `<b>🔴 JEMAAH MENUNGGAK</b><br>${namaAman} (${jemaah.kode}) | Status: <b>BELUM LUNAS</b>`;
+            teks.innerHTML = `<b>🔴 JEMAAH MENUNGGAK</b><br>${namaAman} (${kodeAman}) | Status: <b>BELUM LUNAS</b>`;
         }
     }
 
     function eksekusiPencairanSantunan(kode, rw) {
-        Swal.fire({ title: 'Cairkan Santunan?', text: `Klaim Rp 850.000 untuk ${kode}?`, icon: 'question', showCancelButton: true }).then((res) => {
+        Swal.fire({ title: 'Cairkan Santunan?', text: `Klaim Rp ${NOMINAL_SANTUNAN.toLocaleString('id-ID')} untuk ${kode}?`, icon: 'question', showCancelButton: true }).then((res) => {
             if (res.isConfirmed) {
-                databaseKlaim.push({ tanggal: new Date().toISOString().split('T')[0], kode, rw, jenis: "Santunan & Kafan", nominal: 850000 });
-                simpanKeCloud(); // PENGGANTI localStorage
+                databaseKlaim.push({ tanggal: new Date().toISOString().split('T')[0], kode, rw, jenis: "Santunan & Kafan", nominal: NOMINAL_SANTUNAN });
+                simpanKeCloud();
                 Swal.fire('Berhasil!', 'Pencairan Disimpan ke Cloud!', 'success');
                 lacakKelayakanKK();
             }
@@ -2064,6 +1790,7 @@
 
     function siapkanDanCetakSK(kode, rw) {
         const jemaah = databaseKK.find(item => item.kode === kode);
+        if (!jemaah) return;
         const tgl = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
         
         document.getElementById('sk-data-kode').innerText = kode;
@@ -2086,19 +1813,19 @@
         document.getElementById('kop-wilayah-cetak-data').innerText = "Wilayah: " + namaWilayah + " | Periode Status: " + document.getElementById('pilihan-triwulan-cetak').value;
 
         globalDataMasterFiltered.forEach((warga, idx) => {
-            let namaAman = warga.nama && !warga.nama.startsWith("Keluarga ISK") ? warga.nama : "-";
-            let waAman = warga.wa || "-";
-            let rtAman = (warga.rt && warga.rt !== "00") ? "RT " + warga.rt : "-";
+            let namaAman = warga.nama && !warga.nama.startsWith("Keluarga ISK") ? escapeHTML(warga.nama) : "-";
+            let waAman = escapeHTML(warga.wa || "-");
+            let rtAman = (warga.rt && warga.rt !== "00") ? "RT " + escapeHTML(warga.rt) : "-";
             
             tbodyCetak.innerHTML += `
                 <tr>
                     <td style="padding: 6px; border: 1px solid #000; text-align: center;">${idx + 1}</td>
-                    <td style="padding: 6px; border: 1px solid #000; text-align: center; font-weight: bold;">${warga.kode}</td>
+                    <td style="padding: 6px; border: 1px solid #000; text-align: center; font-weight: bold;">${escapeHTML(warga.kode)}</td>
                     <td style="padding: 6px; border: 1px solid #000;">${namaAman}</td>
                     <td style="padding: 6px; border: 1px solid #000; text-align: center;">${waAman}</td>
-                    <td style="padding: 6px; border: 1px solid #000; text-align: center;">${warga.rw}</td>
+                    <td style="padding: 6px; border: 1px solid #000; text-align: center;">${escapeHTML(warga.rw)}</td>
                     <td style="padding: 6px; border: 1px solid #000; text-align: center;">${rtAman}</td>
-                    <td style="padding: 6px; border: 1px solid #000; text-align: center;">${warga.statusKalkulasi}</td>
+                    <td style="padding: 6px; border: 1px solid #000; text-align: center;">${escapeHTML(warga.statusKalkulasi)}</td>
                 </tr>
             `;
         });
@@ -2124,18 +1851,18 @@
         let tahunCetak = new Date().getFullYear() + 1;
 
         dataTercetak.forEach((warga, idx) => {
-            let namaAman = (warga.nama && !warga.nama.startsWith("Keluarga ISK")) ? warga.nama : "........................................";
-            let rtAman = (warga.rt && warga.rt !== "00") ? warga.rt : ".....";
-            let rwAman = warga.rw || ".....";
-            let kodeAman = warga.kode || "........................";
+            let namaAman = (warga.nama && !warga.nama.startsWith("Keluarga ISK")) ? escapeHTML(warga.nama) : "........................................";
+            let rtAman = (warga.rt && warga.rt !== "00") ? escapeHTML(warga.rt) : ".....";
+            let rwAman = escapeHTML(warga.rw || ".....");
+            let kodeAman = escapeHTML(warga.kode || "........................");
             
             let cardHTML = `
                 <div class="kartu-cetak-item">
-                    <div style="position: absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:120px; height:120px; background-image:url('1000026447.png'); background-size:contain; background-repeat:no-repeat; background-position:center; opacity:0.1; z-index:0; pointer-events:none;"></div>
+                    <div style="position: absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:120px; height:120px; background-image:url('1000026447.png'), url('logo.png'); background-size:contain; background-repeat:no-repeat; background-position:center; opacity:0.1; z-index:0; pointer-events:none;"></div>
                     
                     <div style="position:relative; z-index:1;">
                         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #d4af37; padding-bottom:8px; margin-bottom:10px;">
-                            <img src="1000026447.png" style="height:55px; width:55px; object-fit:contain;">
+                            <img src="1000026447.png" onerror="this.onerror=null; this.src='logo.png';" style="height:55px; width:55px; object-fit:contain;">
                             <div style="text-align:center; flex:1;">
                                 <h2 style="font-size:14px; font-weight:bold; margin:0; color:#2c3e50;">KARTU IURAN<br>SOSIAL & KEMATIAN</h2>
                                 <p style="font-size:9px; font-weight:bold; margin:3px 0 0 0; color:#2c3e50;">DKM MASJID JAMI AL IKHLASH</p>
@@ -2205,9 +1932,9 @@
 
     function hapusMasterKK(index) {
         Swal.fire({ title: 'Hapus Jemaah?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626' }).then((res) => {
-            if (res.isConfirmed) {
+            if (res.isConfirmed && databaseKK[index]) {
                 databaseKK.splice(index, 1);
-                simpanKeCloud(); // PENGGANTI localStorage
+                simpanKeCloud();
             }
         });
     }
@@ -2222,7 +1949,7 @@
         } else {
             if(globalDataMasterFiltered.length === 0) return Swal.fire('Info', 'Data kosong!', 'info');
             headerRow = "KODE,NAMA,WHATSAPP,JIWA,RW,RT,STATUS\n";
-            globalDataMasterFiltered.forEach(r => isiCsv += `${r.kode},"${r.nama || '-'}",${r.wa || '-'},${r.jiwa || '-'},${r.rw},${r.rt || '-'},\n`);
+            globalDataMasterFiltered.forEach(r => isiCsv += `${r.kode},"${(r.nama || '-').replace(/"/g, '""')}",${r.wa || '-'},${r.jiwa || '-'},${r.rw},${r.rt || '-'},${r.statusKalkulasi || '-'}\n`);
             fileName = `Master_KK_Cloud_${new Date().toISOString().split('T')[0]}.csv`;
         }
         let link = document.createElement("a");
@@ -2236,9 +1963,13 @@
         if (konfirmasi === "idarah-masjid") {
             eksporBackupDataSistem();
             databaseKK = []; databaseIuran = []; databaseKlaim = []; databasePemasukanLain = [];
-            simpanKeCloud();
-            localStorage.clear(); // Bersihkan juga sisa di HP
-            location.reload();
+            try {
+                await simpanKeCloud();
+                localStorage.clear();
+                location.reload();
+            } catch (e) {
+                console.error(e);
+            }
         }
     }
 
@@ -2318,7 +2049,7 @@
                     });
                 }
 
-                simpanKeCloud(); // PENGGANTI localStorage
+                simpanKeCloud();
                 Swal.fire('Laporan Tersinkronisasi ke Cloud!', `Berhasil menambahkan:<br><b>${iuranMasukCount} Setoran Baru</b><br><b>${wargaUpdateCount} Warga Baru/Diupdate</b>.`, 'success');
             } catch(err) {
                 Swal.fire('Error', 'Gagal membaca data dari petugas.', 'error');
@@ -2357,13 +2088,13 @@
                 ada = true;
                 wadah.innerHTML += `
                     <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span><b>${w.kode}</b> - ${w.nama||'-'}</span>
+                        <span><b>${escapeHTML(w.kode)}</b> - ${escapeHTML(w.nama||'-')}</span>
                         <button class="btn-action-sm bg-warning" style="padding:4px 8px; font-size:10px;" onclick="bukaModalEditKK(${idx})">Lengkapi</button>
                     </div>
                 `;
             }
         });
-        if(!ada) wadah.innerHTML = '<span style="color:#059669; text-align:center;">✅ Semua data warga di ' + rw + ' sudah lengkap.</span>';
+        if(!ada) wadah.innerHTML = '<span style="color:#059669; text-align:center;">✅ Semua data warga di ' + escapeHTML(rw) + ' sudah lengkap.</span>';
     }
 
     function bukaModalPemasukan() {
@@ -2382,7 +2113,7 @@
         if (!keterangan || nominal <= 0) { Swal.fire('Error', 'Mohon isi keterangan dan nominal dengan benar!', 'warning'); return; }
 
         databasePemasukanLain.push({ tanggal, keterangan, nominal });
-        simpanKeCloud(); // PENGGANTI localStorage
+        simpanKeCloud();
         
         Swal.fire('Berhasil', 'Pemasukan Kas Masuk Ke Cloud!', 'success');
         tutupModalPemasukan();
@@ -2404,7 +2135,7 @@
         if (!keterangan || nominal <= 0) { Swal.fire('Error', 'Mohon isi keterangan dan nominal pengeluaran!', 'warning'); return; }
 
         databaseKlaim.push({ tanggal, kode: 'OPERASIONAL', rw: 'PUSAT', jenis: keterangan, nominal });
-        simpanKeCloud(); // PENGGANTI localStorage
+        simpanKeCloud();
         
         Swal.fire('Berhasil', 'Pengeluaran Operasional Tersimpan di Cloud!', 'success');
         tutupModalPengeluaran();
@@ -2424,7 +2155,7 @@
                 databaseIuran = [];
                 databaseKlaim = [];
                 databasePemasukanLain = [];
-                simpanKeCloud(); // PENGGANTI localStorage
+                simpanKeCloud();
                 Swal.fire('Berhasil', 'Catatan Kas di Firebase telah direset.', 'success');
             }
         });
