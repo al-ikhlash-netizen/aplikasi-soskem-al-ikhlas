@@ -12,6 +12,7 @@
     <!-- FIREBASE SDK VERSI 8 (Agar bisa jalan langsung di HTML tanpa Node.js) -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 
     <style>
         :root {
@@ -146,7 +147,65 @@
         .kolom-cetak-lap { display: none; }
         .kolom-layar-normal { display: table-cell; }
 
+        /* LAYAR LOGIN PENGURUS */
+        #layar-login-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(160deg, var(--primary-dark) 0%, var(--primary-emerald) 100%);
+        }
+        .login-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 390px;
+            border-radius: 16px;
+            padding: 26px 22px;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.25);
+            border-top: 4px solid var(--accent-gold);
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .login-header img {
+            height: 62px;
+            width: auto;
+            object-fit: contain;
+            margin-bottom: 8px;
+        }
+        .login-header h2 {
+            font-size: 17px;
+            color: var(--primary-dark);
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+        .login-header p {
+            font-size: 11px;
+            color: #64748b;
+            font-weight: 600;
+        }
+        .password-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .password-wrapper input {
+            padding-right: 42px;
+        }
+        .btn-toggle-pass {
+            position: absolute;
+            right: 10px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            color: #64748b;
+        }
+
         @media print {
+            #layar-login-wrapper { display: none !important; }
             body { background: white !important; padding: 0 !important; color: black !important; font-family: 'Segoe UI', Arial, sans-serif !important; }
             .app-bar, .panel-backup-native, .bottom-nav, .card-native:not(.printable-panel), form, .btn-group-action, .filter-select, .live-search-input, .modal, .pagination-container { display: none !important; }
             .container { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
@@ -184,18 +243,53 @@
 </head>
 <body>
 
+<!-- LAYAR LOGIN PENGURUS DKM -->
+<div id="layar-login-wrapper">
+    <div class="login-card">
+        <div class="login-header">
+            <img src="logo.png" alt="Logo DKM Jami Al-Ikhlash" onerror="this.style.display='none'">
+            <h2>SOSKEM Jami Al-Ikhlash</h2>
+            <p>Login Pengurus Idarah Sosial Kematian</p>
+        </div>
+        <form id="form-login-admin" onsubmit="event.preventDefault(); prosesLoginAdmin();">
+            <div class="form-group">
+                <label for="login-email">Email Pengurus</label>
+                <input type="email" id="login-email" class="form-control" placeholder="admin@masjidalikhlash.id" required autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label for="login-password">Password</label>
+                <div class="password-wrapper">
+                    <input type="password" id="login-password" class="form-control" placeholder="Masukkan password..." required autocomplete="current-password">
+                    <button type="button" class="btn-toggle-pass" onclick="togglePasswordLogin()" title="Lihat/Sembunyikan Password">👁️</button>
+                </div>
+            </div>
+            <button type="submit" id="btn-login-submit" class="btn-native" style="margin-top: 6px;">Masuk ke Sistem</button>
+        </form>
+        <p style="text-align: center; font-size: 10px; color: #94a3b8; margin-top: 16px;">
+            Akses terbatas khusus Pengurus DKM Masjid Jami Al-Ikhlash
+        </p>
+    </div>
+</div>
+
+<!-- WRAPPER APLIKASI ADMIN (TERKUNCI SEBELUM LOGIN) -->
+<div id="app-admin-wrapper" style="display: none;">
+
 <div class="app-bar">
     <div class="app-bar-top-row">
         <div class="app-bar-brand">
-            <img src="logo.png" alt="Logo SOSKEM" class="app-logo-header">
+            <img src="logo.png" alt="Logo SOSKEM" class="app-logo-header" onerror="this.style.display='none'">
             <div class="app-bar-title">
                 <h1>SOSKEM Jami Al-Ikhlash</h1>
                 <p>Idarah Sosial Kematian Terintegrasi (Admin)</p>
             </div>
         </div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
+            <button type="button" onclick="prosesLogoutAdmin()" style="background: rgba(255,255,255,0.15); color: #fef08a; border: 1px solid rgba(212,175,55,0.65); padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer;">🚪 Keluar</button>
+            <span id="admin-email-badge" style="font-size: 9px; color: #cbd5e1; max-width: 135px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></span>
+        </div>
     </div>
     <div class="running-text-container">
-        <span>Sistem Administrasi Sosial Kematian Masjid Jami Al-Ikhlash •By R&R Software & Data Sync: FIREBASE CLOUD SERVER 🟢 Aktif</span>
+        <span>Sistem Administrasi Sosial Kematian Masjid Jami Al-Ikhlash • Data Sync: FIREBASE CLOUD SERVER 🟢 Aktif</span>
     </div>
 </div>
 
@@ -329,7 +423,7 @@
                 </div>
                 <div class="form-group">
                     <label>Nomor WhatsApp</label>
-                    <input type="tel" id="kk-wa" class="form-control" placeholder="Contoh: 08123456789">
+                    <input type="text" id="kk-wa" class="form-control" placeholder="Contoh: 08123456789">
                 </div>
                 <div class="form-group">
                     <label>Jumlah Jiwa</label>
@@ -555,6 +649,8 @@
     </button>
 </nav>
 
+</div> <!-- AKHIR #app-admin-wrapper -->
+
 <!-- SURAT KEPUTUSAN (SK) PRINT AREA -->
 <div id="form-sk-print-area" style="font-family: 'Times New Roman', Times, serif; color: black; background: white; padding: 30px;">
     <!-- Kop Surat -->
@@ -656,7 +752,7 @@
         </div>
         <div class="form-group">
             <label>Nomor WhatsApp</label>
-            <input type="tel" id="modal-input-wa" class="form-control" placeholder="No WhatsApp...">
+            <input type="text" id="modal-input-wa" class="form-control" placeholder="No WhatsApp...">
         </div>
         <div class="form-group">
             <label>Jumlah Jiwa</label>
@@ -762,6 +858,98 @@
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
+    const auth = firebase.auth();
+    const ADMIN_UTAMA_UID = "9gY0hukvnmgbPe1R36fanfQSyN02";
+    let isFirebaseListenerActive = false;
+
+    function togglePasswordLogin() {
+        const inputPass = document.getElementById('login-password');
+        if (!inputPass) return;
+        inputPass.type = inputPass.type === 'password' ? 'text' : 'password';
+    }
+
+    async function prosesLoginAdmin() {
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value;
+        const btnSubmit = document.getElementById('btn-login-submit');
+
+        if (!email || !password) {
+            Swal.fire('Perhatian', 'Mohon isi email dan password pengurus.', 'warning');
+            return;
+        }
+
+        btnSubmit.disabled = true;
+        btnSubmit.innerText = 'Memverifikasi...';
+
+        try {
+            await auth.signInWithEmailAndPassword(email, password);
+        } catch (err) {
+            let pesan = 'Email atau password salah.';
+            if (err.code === 'auth/user-not-found') pesan = 'Akun email tidak ditemukan.';
+            else if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') pesan = 'Email atau password tidak cocok.';
+            else if (err.code === 'auth/too-many-requests') pesan = 'Terlalu banyak percobaan gagal. Coba lagi beberapa menit.';
+            else if (err.message) pesan = err.message;
+            Swal.fire('Gagal Masuk', pesan, 'error');
+        } finally {
+            btnSubmit.disabled = false;
+            btnSubmit.innerText = 'Masuk ke Sistem';
+        }
+    }
+
+    async function prosesLogoutAdmin() {
+        const konfirm = await Swal.fire({
+            title: 'Keluar dari Sistem?',
+            text: 'Anda harus login kembali untuk membuka data SOSKEM.',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#134e38',
+            confirmButtonText: 'Ya, Keluar',
+            cancelButtonText: 'Batal'
+        });
+        if (konfirm.isConfirmed) {
+            await auth.signOut();
+        }
+    }
+
+    auth.onAuthStateChanged(async (user) => {
+        const layarLogin = document.getElementById('layar-login-wrapper');
+        const appWrapper = document.getElementById('app-admin-wrapper');
+        const emailBadge = document.getElementById('admin-email-badge');
+
+        if (user) {
+            try {
+                const cekAdmin = await db.ref('admins/' + user.uid).once('value');
+                let isAdminSah = cekAdmin.val() === true;
+
+                // Otomatis daftarkan UID Admin Utama saat pertama kali login jika belum tercatat
+                if (!isAdminSah && user.uid === ADMIN_UTAMA_UID) {
+                    await db.ref('admins/' + user.uid).set(true);
+                    isAdminSah = true;
+                }
+
+                if (isAdminSah) {
+                    if (layarLogin) layarLogin.style.display = 'none';
+                    if (appWrapper) appWrapper.style.display = 'block';
+                    if (emailBadge) emailBadge.innerText = user.email || '';
+                    tarikDataDariFirebase();
+                } else {
+                    await auth.signOut();
+                    Swal.fire('Akses Ditolak', 'Akun ini tidak terdaftar sebagai pengurus DKM.', 'error');
+                }
+            } catch (error) {
+                console.error('Error verifikasi admin:', error);
+                await auth.signOut();
+                Swal.fire('Gagal Verifikasi', 'Tidak dapat memverifikasi hak akses pengurus. Periksa koneksi internet.', 'error');
+            }
+        } else {
+            db.ref('soskem_data').off();
+            isFirebaseListenerActive = false;
+            if (appWrapper) appWrapper.style.display = 'none';
+            if (layarLogin) layarLogin.style.display = 'flex';
+            if (emailBadge) emailBadge.innerText = '';
+        }
+    });
+
 
     // 2. VARIABEL GLOBAL DATABASE
     const SALDO_AWAL_TERDAHULU = 18127500;
@@ -806,7 +994,7 @@
         const hariIni = new Date().toISOString().split('T')[0];
         if(document.getElementById('setor-tanggal')) document.getElementById('setor-tanggal').value = hariIni;
         
-        tarikDataDariFirebase();
+        // tarikDataDariFirebase() otomatis dipanggil setelah login pengurus terverifikasi
         
         sinkronisasiPrefixSetoran();
         setelDropdownTriwulanOtomatis();
@@ -815,25 +1003,31 @@
 
     // 4. LOGIKA CLOUD SYNC & AUTO MIGRASI
     function tarikDataDariFirebase() {
+        if (isFirebaseListenerActive) return;
+        isFirebaseListenerActive = true;
+        // .on() akan terus menguping perubahan di Cloud. Jika ada perubahan, layar otomatis update.
         db.ref('soskem_data').on('value', (snapshot) => {
             const dataCloud = snapshot.val();
             
             if (dataCloud) {
+                // Tarik data dari awan
                 databaseKK = dataCloud.master_kk || [];
                 databaseIuran = dataCloud.log_iuran || [];
                 databaseKlaim = dataCloud.log_klaim || [];
                 databasePemasukanLain = dataCloud.pemasukan_lain || [];
             } else {
+                // JIKA AWAN KOSONG: Migrasikan data localStorage HP Bapak otomatis ke awan!
                 let localKK = JSON.parse(localStorage.getItem('soskem_master_kk')) || [];
                 if(localKK.length > 0) {
                     databaseKK = localKK;
                     databaseIuran = JSON.parse(localStorage.getItem('soskem_log_iuran')) || [];
                     databaseKlaim = JSON.parse(localStorage.getItem('soskem_log_klaim')) || [];
                     databasePemasukanLain = JSON.parse(localStorage.getItem('soskem_pemasukan_lain')) || [];
-                    simpanKeCloud();
+                    simpanKeCloud(); // Lempar ke Firebase
                 }
             }
 
+            // Normalisasi struktur data
             databaseKK.forEach(w => {
                 let rtAsli = "00";
                 if (w.kode && w.kode.includes('-')) {
@@ -842,6 +1036,7 @@
                 if (w.rt !== rtAsli) w.rt = rtAsli;
             });
 
+            // Perbarui seluruh tampilan UI
             hitungUlangKalkulasiDashboard();
             muatTabelMasterKK();
             muatTabelLogIuran();
@@ -851,14 +1046,23 @@
         });
     }
 
+    // FUNGSI PENGGANTI LOCALSTORAGE
     function simpanKeCloud() {
+        if (!auth.currentUser) {
+            Swal.fire('Sesi Berakhir', 'Silakan login kembali untuk menyimpan data.', 'warning');
+            return;
+        }
         db.ref('soskem_data').set({
             master_kk: databaseKK,
             log_iuran: databaseIuran,
             log_klaim: databaseKlaim,
             pemasukan_lain: databasePemasukanLain
+        }).catch((err) => {
+            Swal.fire('Gagal Menyimpan', 'Periksa izin akses atau koneksi internet: ' + err.message, 'error');
         });
+        // Tidak perlu lagi memanggil fungsi render ulang, karena db.ref.on('value') otomatis terpancing.
     }
+
 
     function setelDropdownTriwulanOtomatis() {
         const bulanSekarang = new Date().getMonth() + 1;
@@ -892,6 +1096,7 @@
             setupSignaturePad();
         }
     }
+
 
     function renderDashboardChart() {
         const ctx = document.getElementById('kepatuhanChart');
@@ -981,6 +1186,9 @@
         document.getElementById('kk-kode').value = `${prefixTarget}${String(nomorUrutTerbesar + 1).padStart(3, '0')}-${rtTerpilih}`;
     }
 
+    // ============================================
+    // SIMPAN MASTER KK -> FIREBASE
+    // ============================================
     document.getElementById('form-master-kk').addEventListener('submit', function(e) {
         e.preventDefault();
         const kode = document.getElementById('kk-kode').value.trim().toUpperCase();
@@ -997,7 +1205,7 @@
         }
 
         databaseKK.push({ kode, rt, nama, wa, jiwa, rw });
-        simpanKeCloud();
+        simpanKeCloud(); // PENGGANTI localStorage
         
         Swal.fire('Berhasil!', `Keluarga Disimpan ke Cloud!<br><b>${kode}</b>`, 'success');
         document.getElementById('kk-nama').value = '';
@@ -1097,12 +1305,15 @@
             });
         }
         
-        simpanKeCloud();
+        simpanKeCloud(); // PENGGANTI localStorage
         
         Swal.fire('Berhasil', 'Data tersinkronisasi di Firebase Cloud!', 'success');
         tutupModalEdit();
     }
 
+    // ============================================
+    // SIMPAN SETORAN IURAN -> FIREBASE
+    // ============================================
     document.getElementById('form-setor-iuran').addEventListener('submit', function(e) {
         e.preventDefault();
         const rw = document.getElementById('setor-rw-pilihan').value;
@@ -1153,7 +1364,7 @@
             databaseIuran.push({ tanggal, kode: kodeLengkap, rw, periode: "Kompensasi Tahun Depan", nominal: sisaDanaPeta, signature });
         }
 
-        simpanKeCloud();
+        simpanKeCloud(); // PENGGANTI localStorage
         
         Swal.fire({
             title: 'Sukses',
@@ -1446,7 +1657,7 @@
             if (res.isConfirmed) {
                 if (indexAsli !== undefined && databaseIuran[indexAsli]) { 
                     databaseIuran.splice(indexAsli, 1); 
-                    simpanKeCloud();
+                    simpanKeCloud(); // PENGGANTI localStorage
                 }
             }
         });
@@ -1497,7 +1708,7 @@
                     let idx = databaseKlaim.findIndex(x => x.kode === kode && x.tanggal === tanggal && x.nominal === nominal);
                     if (idx !== -1) { databaseKlaim.splice(idx, 1); }
                 }
-                simpanKeCloud();
+                simpanKeCloud(); // PENGGANTI localStorage
             }
         });
     }
@@ -1532,7 +1743,7 @@
         Swal.fire({ title: 'Cairkan Santunan?', text: `Klaim Rp 850.000 untuk ${kode}?`, icon: 'question', showCancelButton: true }).then((res) => {
             if (res.isConfirmed) {
                 databaseKlaim.push({ tanggal: new Date().toISOString().split('T')[0], kode, rw, jenis: "Santunan & Kafan", nominal: 850000 });
-                simpanKeCloud();
+                simpanKeCloud(); // PENGGANTI localStorage
                 Swal.fire('Berhasil!', 'Pencairan Disimpan ke Cloud!', 'success');
                 lacakKelayakanKK();
             }
@@ -1684,7 +1895,7 @@
         Swal.fire({ title: 'Hapus Jemaah?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626' }).then((res) => {
             if (res.isConfirmed) {
                 databaseKK.splice(index, 1);
-                simpanKeCloud();
+                simpanKeCloud(); // PENGGANTI localStorage
             }
         });
     }
@@ -1711,9 +1922,10 @@
     async function bersihkanSemuaDataMacet() {
         const { value: konfirmasi } = await Swal.fire({ title: 'HAPUS DATABASE CLOUD!', text: "Ketik 'idarah-masjid' untuk mengosongkan seluruh database di Firebase secara permanen.", input: 'text', confirmButtonColor: '#dc2626' });
         if (konfirmasi === "idarah-masjid") {
+            eksporBackupDataSistem();
             databaseKK = []; databaseIuran = []; databaseKlaim = []; databasePemasukanLain = [];
             simpanKeCloud();
-            localStorage.clear();
+            localStorage.clear(); // Bersihkan juga sisa di HP
             location.reload();
         }
     }
@@ -1794,7 +2006,7 @@
                     });
                 }
 
-                simpanKeCloud();
+                simpanKeCloud(); // PENGGANTI localStorage
                 Swal.fire('Laporan Tersinkronisasi ke Cloud!', `Berhasil menambahkan:<br><b>${iuranMasukCount} Setoran Baru</b><br><b>${wargaUpdateCount} Warga Baru/Diupdate</b>.`, 'success');
             } catch(err) {
                 Swal.fire('Error', 'Gagal membaca data dari petugas.', 'error');
@@ -1858,7 +2070,7 @@
         if (!keterangan || nominal <= 0) { Swal.fire('Error', 'Mohon isi keterangan dan nominal dengan benar!', 'warning'); return; }
 
         databasePemasukanLain.push({ tanggal, keterangan, nominal });
-        simpanKeCloud();
+        simpanKeCloud(); // PENGGANTI localStorage
         
         Swal.fire('Berhasil', 'Pemasukan Kas Masuk Ke Cloud!', 'success');
         tutupModalPemasukan();
@@ -1880,7 +2092,7 @@
         if (!keterangan || nominal <= 0) { Swal.fire('Error', 'Mohon isi keterangan dan nominal pengeluaran!', 'warning'); return; }
 
         databaseKlaim.push({ tanggal, kode: 'OPERASIONAL', rw: 'PUSAT', jenis: keterangan, nominal });
-        simpanKeCloud();
+        simpanKeCloud(); // PENGGANTI localStorage
         
         Swal.fire('Berhasil', 'Pengeluaran Operasional Tersimpan di Cloud!', 'success');
         tutupModalPengeluaran();
@@ -1896,10 +2108,11 @@
             confirmButtonText: 'Ya, Kosongkan'
         }).then((res) => {
             if (res.isConfirmed) {
+                eksporBackupDataSistem();
                 databaseIuran = [];
                 databaseKlaim = [];
                 databasePemasukanLain = [];
-                simpanKeCloud();
+                simpanKeCloud(); // PENGGANTI localStorage
                 Swal.fire('Berhasil', 'Catatan Kas di Firebase telah direset.', 'success');
             }
         });
