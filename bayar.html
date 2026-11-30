@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Pembayaran Iuran & Donasi - Masjid Jami Al-Ikhlash</title>
+    <title>Pembayaran Iuran SOSKEM - Masjid Jami Al-Ikhlash</title>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -57,9 +57,6 @@
             align-items: center;
         }
 
-        .form-group { margin-bottom: 10px; }
-        .form-group label { display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px; }
-
         .form-control {
             width: 100%;
             padding: 10px 12px;
@@ -86,9 +83,11 @@
         }
         .btn-primary { background: var(--primary-emerald); color: #fff; box-shadow: 0 4px 12px rgba(19, 78, 56, 0.18); }
         .btn-primary:hover { background: #0f3d2c; }
+        .btn-gold { background: #d97706; color: #fff; }
         .btn-outline { background: #f8fafc; color: var(--primary-dark); border: 1px solid #cbd5e1; font-size: 12px; padding: 9px; }
+        .btn-wa { background: #25d366; color: #fff; margin-top: 8px; }
 
-        .info-grid { display: grid; grid-template-columns: 115px 1fr; gap: 6px; font-size: 12px; }
+        .info-grid { display: grid; grid-template-columns: 110px 1fr; gap: 6px; font-size: 12px; }
         .info-grid span.lbl { color: #64748b; font-weight: 600; }
         .info-grid span.val { color: var(--primary-dark); font-weight: 700; }
 
@@ -160,7 +159,7 @@
         .badge { padding: 3px 8px; border-radius: 10px; font-size: 10px; font-weight: 700; }
         .badge-lunas { background: #059669; color: white; }
         .badge-tunggak { background: #dc2626; color: white; }
-        .badge-donatur { background: #0284c7; color: white; }
+        .badge-pending { background: #d97706; color: white; }
 
         .alert-info {
             background: #e0f2fe;
@@ -178,8 +177,8 @@
 
 <div class="header-bar">
     <img src="logo.png" alt="Logo DKM Jami Al-Ikhlash" onerror="this.style.display='none'">
-    <h1 id="judul-halaman">SOSKEM MASJID JAMI AL-IKHLASH</h1>
-    <p id="subjudul-halaman">Portal Pembayaran Iuran Sosial Kematian (QRIS)</p>
+    <h1>SOSKEM MASJID JAMI AL-IKHLASH</h1>
+    <p>Portal Pembayaran Iuran Sosial Kematian (QRIS)</p>
 </div>
 
 <div class="container">
@@ -195,71 +194,10 @@
 
     <!-- LOADING STATE -->
     <div class="card" id="card-loading" style="text-align: center; padding: 25px; display: none;">
-        <p style="font-size: 13px; font-weight: 700; color: var(--primary-emerald);">⏳ Memuat data dari server...</p>
+        <p style="font-size: 13px; font-weight: 700; color: var(--primary-emerald);">⏳ Memuat data tagihan dari server...</p>
     </div>
 
-    <!-- MODE DONATUR BULANAN TETAP -->
-    <div id="area-donatur-bulanan" style="display: none;">
-        <div class="card">
-            <h3>
-                <span>💚 Donatur Bulanan Tetap</span>
-                <span class="badge badge-donatur">RUTIN BULANAN</span>
-            </h3>
-            <div class="form-group">
-                <label>Nama Donatur</label>
-                <input type="text" id="don-nama" class="form-control" placeholder="Nama lengkap donatur">
-            </div>
-            <div class="form-group">
-                <label>Bulan Donasi</label>
-                <input type="month" id="don-bulan" class="form-control">
-            </div>
-            <div class="form-group">
-                <label>Nominal Donasi (Rp)</label>
-                <input type="number" id="don-nominal" class="form-control" min="1000" step="1000" oninput="perbaruiNominalDonatur()">
-            </div>
-        </div>
-
-        <div class="card">
-            <h3>💳 Pembayaran QRIS Donasi Bulanan</h3>
-
-            <div class="nominal-box">
-                <div class="label-kecil">NOMINAL DONASI BULANAN</div>
-                <div class="angka-besar" id="don-disp-total">Rp 0</div>
-                <div class="rincian-unik" id="don-disp-info">Konfirmasi ke Admin DKM (088226165425)</div>
-                <button type="button" class="btn-salin" onclick="salinNominalDonatur()">📋 Salin Nominal Persis</button>
-            </div>
-
-            <div class="alert-info">
-                💡 Silakan scan QRIS resmi DKM Masjid Jami Al-Ikhlash sesuai nominal di atas, lalu klik <b>Saya Sudah Bayar</b> untuk mengirim konfirmasi ke Admin DKM (<b>088226165425</b>).
-            </div>
-
-            <div class="qris-wrapper">
-                <p style="font-size: 11px; font-weight: 700; color: var(--primary-dark); margin-bottom: 8px;">SCAN QRIS RESMI DKM MASJID JAMI AL-IKHLASH</p>
-                <img src="qris.jpg" alt="QRIS Masjid Jami Al-Ikhlash" onerror="this.style.display='none'; document.getElementById('qris-don-fallback').style.display='block';">
-                <div id="qris-don-fallback" class="qris-fallback">
-                    ⚠️ Gambar <b>qris.jpg</b> belum diunggah ke server. Silakan hubungi Admin DKM (088226165425).
-                </div>
-                <div style="margin-top: 10px;">
-                    <a href="qris.jpg" download="QRIS_Donasi_Masjid_Al_Ikhlash.jpg" class="btn btn-outline" style="text-decoration: none;">
-                        ⬇️ Simpan Gambar QRIS ke Galeri HP
-                    </a>
-                </div>
-            </div>
-
-            <div style="margin-top: 12px; border-top: 1px solid #f1f5f9; padding-top: 12px;">
-                <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: #334155;">
-                    Nama Pengirim / Aplikasi Pembayaran (Opsional)
-                </label>
-                <input type="text" id="don-catatan" class="form-control" placeholder="Contoh: BCA a.n. H. Darmawan / GoPay" style="margin-bottom: 10px;">
-
-                <button type="button" id="btn-konfirmasi-donatur" class="btn btn-primary" onclick="kirimKonfirmasiDonatur()">
-                    ✅ Saya Sudah Bayar
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- DETAIL TAGIHAN & QRIS SOSKEM -->
+    <!-- DETAIL TAGIHAN & QRIS -->
     <div id="area-tagihan-warga" style="display: none;">
 
         <!-- IDENTITAS PESERTA -->
@@ -338,7 +276,7 @@
 
 <script>
     // ==============================================
-    // KONFIGURASI FIREBASE & NOMOR WA ADMIN DKM
+    // KONFIGURASI FIREBASE & NOMOR WA SEKRETARIAT DKM
     // ==============================================
     const firebaseConfig = {
         apiKey: "AIzaSyAfI2PZ2ByQDoqzpRTCpOkdoYcbTAVBGsE",
@@ -350,7 +288,8 @@
         appId: "1:661512146062:web:7659be94fb9bc39eea0ddf"
     };
 
-    const NO_WA_ADMIN_DEFAULT = "6288226165425";
+    // Nomor WhatsApp Sekretariat DKM (format 628...)
+    const NO_WA_SEKRETARIAT = "6289530104144";
     const TARIF_PER_TRIWULAN = 25000;
     const DAFTAR_TRIWULAN = [
         "Triwulan 1 (Jan-Mar)",
@@ -367,19 +306,6 @@
     let periodeDipilih = [];
     let nominalTotalAktif = 0;
     let kodeUnikAktif = 0;
-    let donaturMeta = { id: '', wa: '' };
-
-    function normalizeWA(val) {
-        const digits = String(val || '').replace(/\D/g, '');
-        if (!digits) return NO_WA_ADMIN_DEFAULT;
-        return digits.startsWith('0') ? '62' + digits.slice(1) : digits;
-    }
-
-    function getTargetAdminWA() {
-        const params = new URLSearchParams(window.location.search);
-        const paramWA = params.get('admin_wa');
-        return paramWA ? normalizeWA(paramWA) : NO_WA_ADMIN_DEFAULT;
-    }
 
     function escapeHTML(str) {
         return String(str == null ? '' : str)
@@ -397,6 +323,7 @@
         return [];
     }
 
+    // Ekstrak 3 digit nomor buku sebagai kode unik (misal ISK19/004-01 -> 4)
     function hitungKodeUnikDariBuku(kodeBuku) {
         if (!kodeBuku) return 1;
         const setelahSlash = kodeBuku.includes('/') ? kodeBuku.split('/')[1] : kodeBuku;
@@ -416,145 +343,12 @@
 
     document.addEventListener("DOMContentLoaded", function() {
         const params = new URLSearchParams(window.location.search);
-        const mode = (params.get('mode') || '').toLowerCase();
-
-        if (mode === 'donatur') {
-            initModeDonatur(params);
-            return;
-        }
-
         const kodeParam = params.get('kode');
         if (kodeParam) {
             document.getElementById('input-cari-kode').value = kodeParam.toUpperCase();
             muatDataTagihanWarga(kodeParam.trim().toUpperCase());
         }
     });
-
-    function initModeDonatur(params) {
-        document.getElementById('judul-halaman').innerText = 'DONASI BULANAN MASJID JAMI AL-IKHLASH';
-        document.getElementById('subjudul-halaman').innerText = 'Konfirmasi Donatur Bulanan Tetap via QRIS';
-        document.getElementById('card-cari-manual').style.display = 'none';
-        document.getElementById('area-tagihan-warga').style.display = 'none';
-        document.getElementById('area-donatur-bulanan').style.display = 'block';
-
-        donaturMeta = {
-            id: params.get('id') || '',
-            wa: params.get('wa') || ''
-        };
-
-        const namaParam = params.get('nama') || '';
-        const bulanParam = params.get('bulan') || new Date().toISOString().slice(0, 7);
-        const nominalParam = parseInt(params.get('nominal') || '100000', 10) || 100000;
-
-        document.getElementById('don-nama').value = namaParam;
-        document.getElementById('don-bulan').value = bulanParam;
-        document.getElementById('don-nominal').value = nominalParam;
-        perbaruiNominalDonatur();
-    }
-
-    function perbaruiNominalDonatur() {
-        const nom = parseInt(document.getElementById('don-nominal').value || '0', 10) || 0;
-        const bln = document.getElementById('don-bulan').value || '-';
-        const adminWA = getTargetAdminWA();
-        document.getElementById('don-disp-total').innerText = `Rp ${nom.toLocaleString('id-ID')}`;
-        document.getElementById('don-disp-info').innerText = `Bulan ${bln} • Konfirmasi ke Admin DKM (${adminWA})`;
-    }
-
-    function salinNominalDonatur() {
-        const nom = parseInt(document.getElementById('don-nominal').value || '0', 10) || 0;
-        if (!nom) return;
-        navigator.clipboard.writeText(String(nom)).then(() => {
-            Swal.fire({
-                toast: true,
-                position: 'top',
-                icon: 'success',
-                title: `Nominal ${nom} disalin!`,
-                showConfirmButton: false,
-                timer: 2000
-            });
-        });
-    }
-
-    async function kirimKonfirmasiDonatur() {
-        const nama = document.getElementById('don-nama').value.trim();
-        const bulan = document.getElementById('don-bulan').value || new Date().toISOString().slice(0, 7);
-        const nominal = parseInt(document.getElementById('don-nominal').value || '0', 10) || 0;
-        const catatan = document.getElementById('don-catatan').value.trim();
-
-        if (!nama) {
-            Swal.fire('Perhatian', 'Mohon isi nama donatur terlebih dahulu.', 'warning');
-            return;
-        }
-        if (nominal <= 0) {
-            Swal.fire('Perhatian', 'Nominal donasi harus lebih dari 0.', 'warning');
-            return;
-        }
-
-        const konfirm = await Swal.fire({
-            title: 'Konfirmasi Donasi Bulanan?',
-            html: `Donatur: <b>${escapeHTML(nama)}</b> (${escapeHTML(bulan)})<br>Nominal: <b style="font-size:18px; color:#134e38;">Rp ${nominal.toLocaleString('id-ID')}</b>`,
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonColor: '#134e38',
-            confirmButtonText: 'Ya, Sudah Bayar',
-            cancelButtonText: 'Batal'
-        });
-
-        if (!konfirm.isConfirmed) return;
-
-        const btn = document.getElementById('btn-konfirmasi-donatur');
-        btn.disabled = true;
-        btn.innerText = 'Mengirim Konfirmasi...';
-
-        const adminWA = getTargetAdminWA();
-        const payload = {
-            jenis: 'DONATUR_BULANAN',
-            donatur_id: donaturMeta.id,
-            nama,
-            wa_donatur: donaturMeta.wa,
-            bulan,
-            nominal,
-            tanggal_bayar: new Date().toISOString().split('T')[0],
-            waktu_konfirmasi: new Date().toISOString(),
-            catatan_donatur: catatan || '-',
-            admin_wa: adminWA,
-            status: 'PENDING'
-        };
-
-        try {
-            await db.ref('soskem_pending_donatur').push(payload);
-
-            const pesanWA =
-                `Assalamu'alaikum Wr. Wb. Admin DKM Masjid Jami Al-Ikhlash,\n\n` +
-                `Saya telah melakukan *Donasi Bulanan Tetap* via QRIS dengan rincian:\n` +
-                `• Nama Donatur: *${nama}*\n` +
-                `• Bulan: *${bulan}*\n` +
-                `• Nominal: *Rp ${nominal.toLocaleString('id-ID')}*\n` +
-                (catatan ? `• Ket. Pengirim: ${catatan}\n` : '') +
-                `\nJazakumullah khairan katsiran.`;
-
-            const linkWA = `https://wa.me/${adminWA}?text=${encodeURIComponent(pesanWA)}`;
-
-            await Swal.fire({
-                title: 'Konfirmasi Terkirim!',
-                html: `Data donasi tercatat untuk verifikasi Admin DKM (<b>${escapeHTML(adminWA)}</b>).`,
-                icon: 'success',
-                confirmButtonText: '📲 Kirim Notif WA ke Admin DKM',
-                confirmButtonColor: '#25d366',
-                showCancelButton: true,
-                cancelButtonText: 'Selesai'
-            }).then((res) => {
-                if (res.isConfirmed) {
-                    window.open(linkWA, '_blank');
-                }
-            });
-        } catch (err) {
-            Swal.fire('Gagal Mengirim', 'Terjadi kendala koneksi: ' + err.message, 'error');
-        } finally {
-            btn.disabled = false;
-            btn.innerText = '✅ Saya Sudah Bayar';
-        }
-    }
 
     function cariWargaManual() {
         const input = document.getElementById('input-cari-kode').value.trim().toUpperCase();
@@ -573,12 +367,14 @@
             let daftarWarga = [];
             let daftarIuran = [];
 
+            // 1. Coba baca dari node publik yang disinkronkan admin
             const snapPublik = await db.ref('soskem_public_info').once('value');
             if (snapPublik.exists()) {
                 const valPub = snapPublik.val();
                 daftarWarga = toArray(valPub.warga);
                 daftarIuran = toArray(valPub.iuran);
             } else {
+                // 2. Fallback ke node utama jika publik belum terbentuk
                 const snapUtama = await db.ref('soskem_data').once('value');
                 if (snapUtama.exists()) {
                     const valUtama = snapUtama.val();
@@ -587,6 +383,7 @@
                 }
             }
 
+            // Cari kecocokan kode buku (mendukung "ISK19/004" maupun "ISK19/004-01")
             let ketemu = daftarWarga.find(w => w.kode && w.kode.toUpperCase() === kodeCari);
             if (!ketemu) {
                 ketemu = daftarWarga.find(w => w.kode && w.kode.toUpperCase().startsWith(kodeCari + '-'));
@@ -604,6 +401,7 @@
                 .filter(i => i.kode && i.kode.toUpperCase() === ketemu.kode.toUpperCase())
                 .map(i => i.periode);
 
+            // Cek apakah warga ini sudah punya konfirmasi PENDING di Firebase
             const snapPending = await db.ref('soskem_pending_qris').orderByChild('kode').equalTo(ketemu.kode).once('value');
             let pendingList = [];
             if (snapPending.exists()) {
@@ -632,6 +430,7 @@
         document.getElementById('disp-nama').innerText = namaTampil;
         document.getElementById('disp-wilayah').innerText = `${wargaAktif.rw || '-'}${rtTampil}`;
 
+        // Tampilkan notif jika ada transaksi yang sedang menunggu ACC Sekretariat DKM
         const cardPending = document.getElementById('card-sedang-pending');
         if (pendingList.length > 0) {
             const p = pendingList[pendingList.length - 1];
@@ -643,6 +442,7 @@
             cardPending.style.display = 'none';
         }
 
+        // Susun checklist triwulan (otomatis centang yang menunggak s/d triwulan berjalan)
         const idxBerjalan = getTriwulanBerjalanIndex();
         periodeDipilih = [];
 
@@ -653,6 +453,7 @@
             }
         });
 
+        // Jika semua s/d triwulan berjalan sudah lunas, tetapi masih ada triwulan berikutnya yang belum lunas, pilih 1 triwulan berikutnya sebagai opsi bayar di muka
         if (periodeDipilih.length === 0) {
             const belumLunasBerikutnya = DAFTAR_TRIWULAN.find(tw => !periodeLunasWarga.includes(tw));
             if (belumLunasBerikutnya) {
@@ -714,6 +515,7 @@
         } else {
             periodeDipilih = periodeDipilih.filter(item => item !== tw);
         }
+        // Urutkan sesuai urutan kalender
         periodeDipilih.sort((a, b) => DAFTAR_TRIWULAN.indexOf(a) - DAFTAR_TRIWULAN.indexOf(b));
         renderChecklistTriwulan();
     }
@@ -773,7 +575,6 @@
             ? wargaAktif.nama
             : `Keluarga ${wargaAktif.kode}`;
         const pokok = periodeDipilih.length * TARIF_PER_TRIWULAN;
-        const adminWA = getTargetAdminWA();
 
         const payloadKonfirmasi = {
             kode: wargaAktif.kode,
@@ -788,7 +589,6 @@
             tanggal_bayar: new Date().toISOString().split('T')[0],
             waktu_konfirmasi: new Date().toISOString(),
             catatan_warga: catatan || '-',
-            admin_wa: adminWA,
             status: 'PENDING'
         };
 
@@ -805,13 +605,13 @@
                 (catatan ? `• Ket. Pengirim: ${catatan}\n` : '') +
                 `\nMohon dicek mutasinya untuk ACC pelunasan. Jazakumullah khairan.`;
 
-            const linkWA = `https://wa.me/${adminWA}?text=${encodeURIComponent(pesanWA)}`;
+            const linkWA = `https://wa.me/${NO_WA_SEKRETARIAT}?text=${encodeURIComponent(pesanWA)}`;
 
             await Swal.fire({
                 title: 'Konfirmasi Terkirim!',
-                html: 'Data pembayaran sudah masuk ke antrean <b>Verifikasi Sekretariat DKM</b>. Bapak/Ibu juga bisa langsung mengirim notifikasi ke WA Admin DKM.',
+                html: 'Data pembayaran sudah masuk ke antrean <b>Verifikasi Sekretariat DKM</b>. Bapak/Ibu juga bisa langsung mengirim notifikasi ke WA Sekretariat DKM.',
                 icon: 'success',
-                confirmButtonText: '📲 Kirim Notif WA ke Admin DKM',
+                confirmButtonText: '📲 Kirim Notif WA ke Sekretariat DKM',
                 confirmButtonColor: '#25d366',
                 showCancelButton: true,
                 cancelButtonText: 'Selesai'
