@@ -215,7 +215,7 @@
 
         <!-- STATUS ANTREAN PENDING JIKA SUDAH KONFIRMASI -->
         <div class="card" id="card-sedang-pending" style="display: none; background: #fffbeb; border-color: #fde68a;">
-            <h3 style="color: #b45309; border-bottom-color: #fde68a;">⏳ Menunggu Verifikasi Bendahara</h3>
+            <h3 style="color: #b45309; border-bottom-color: #fde68a;">⏳ Menunggu Verifikasi Sekretariat DKM</h3>
             <p style="font-size: 12px; color: #78350f; line-height: 1.5;" id="teks-info-pending"></p>
         </div>
 
@@ -236,7 +236,7 @@
                 </div>
 
                 <div class="alert-info">
-                    💡 <b>Penting:</b> Mohon transfer sesuai nominal hingga <b>3 digit terakhir</b> agar sistem dan Bendahara DKM langsung mengenali nomor buku Bapak/Ibu tanpa perlu bertanya. Selisih kode unik otomatis dicatat sebagai <b>Infaq Kas SOSKEM</b>.
+                    💡 <b>Penting:</b> Mohon transfer sesuai nominal hingga <b>3 digit terakhir</b> agar sistem dan Pengurus DKM langsung mengenali nomor buku Bapak/Ibu tanpa perlu bertanya. Selisih kode unik otomatis dicatat sebagai <b>Infaq Kas SOSKEM</b>.
                 </div>
 
                 <!-- GAMBAR QRIS MASJID -->
@@ -244,10 +244,10 @@
                     <p style="font-size: 11px; font-weight: 700; color: var(--primary-dark); margin-bottom: 8px;">SCAN QRIS RESMI DKM MASJID JAMI AL-IKHLASH</p>
                     <img id="img-qris-masjid" src="qris.jpg" alt="QRIS Masjid Jami Al-Ikhlash" onerror="this.style.display='none'; document.getElementById('qris-fallback-msg').style.display='block';">
                     <div id="qris-fallback-msg" class="qris-fallback">
-                        ⚠️ Gambar <b>qris.jpg</b> belum diunggah ke server. Silakan hubungi Bendahara DKM.
+                        ⚠️ Gambar <b>qris.jpg</b> belum diunggah ke server. Silakan hubungi Sekretariat DKM.
                     </div>
                     <div style="margin-top: 10px;">
-                        <a href="qris.jpg" download="QRIS_SOSKEM_Masjid_Al_Ikhlash.png" class="btn btn-outline" style="text-decoration: none;">
+                        <a href="qris.jpg" download="QRIS_SOSKEM_Masjid_Al_Ikhlash.jpg" class="btn btn-outline" style="text-decoration: none;">
                             ⬇️ Simpan Gambar QRIS ke Galeri HP
                         </a>
                     </div>
@@ -275,9 +275,9 @@
 </div>
 
 <script>
-    // ==========================================
-    // KONFIGURASI FIREBASE & NOMOR WA BENDAHARA
-    // ==========================================
+    // ==============================================
+    // KONFIGURASI FIREBASE & NOMOR WA SEKRETARIAT DKM
+    // ==============================================
     const firebaseConfig = {
         apiKey: "AIzaSyAfI2PZ2ByQDoqzpRTCpOkdoYcbTAVBGsE",
         authDomain: "soskem-alikhlas.firebaseapp.com",
@@ -288,8 +288,8 @@
         appId: "1:661512146062:web:7659be94fb9bc39eea0ddf"
     };
 
-    // Ganti dengan nomor WhatsApp Bendahara DKM (format 628...)
-    const NO_WA_DKM= "6288226165425";
+    // Nomor WhatsApp Sekretariat DKM (format 628...)
+    const NO_WA_SEKRETARIAT = "6289530104144";
     const TARIF_PER_TRIWULAN = 25000;
     const DAFTAR_TRIWULAN = [
         "Triwulan 1 (Jan-Mar)",
@@ -430,14 +430,14 @@
         document.getElementById('disp-nama').innerText = namaTampil;
         document.getElementById('disp-wilayah').innerText = `${wargaAktif.rw || '-'}${rtTampil}`;
 
-        // Tampilkan notif jika ada transaksi yang sedang menunggu ACC Bendahara
+        // Tampilkan notif jika ada transaksi yang sedang menunggu ACC Sekretariat DKM
         const cardPending = document.getElementById('card-sedang-pending');
         if (pendingList.length > 0) {
             const p = pendingList[pendingList.length - 1];
             cardPending.style.display = 'block';
             document.getElementById('teks-info-pending').innerHTML =
                 `Konfirmasi transfer sebesar <b>Rp ${parseInt(p.total_transfer || 0).toLocaleString('id-ID')}</b> ` +
-                `untuk <b>${escapeHTML((p.periode_list || []).join(', '))}</b> telah diterima sistem dan sedang dicocokkan dengan mutasi QRIS oleh Bendahara.`;
+                `untuk <b>${escapeHTML((p.periode_list || []).join(', '))}</b> telah diterima sistem dan sedang dicocokkan dengan mutasi QRIS oleh Sekretariat DKM.`;
         } else {
             cardPending.style.display = 'none';
         }
@@ -596,7 +596,7 @@
             await db.ref('soskem_pending_qris').push(payloadKonfirmasi);
 
             const pesanWA =
-                `Assalamu'alaikum Wr. Wb. Bendahara SOSKEM DKM Jami Al-Ikhlash,\n\n` +
+                `Assalamu'alaikum Wr. Wb. Sekretariat DKM Masjid Jami Al-Ikhlash,\n\n` +
                 `Saya telah melakukan pembayaran iuran SOSKEM via *QRIS* dengan rincian:\n` +
                 `• Kode Buku: *${wargaAktif.kode}*\n` +
                 `• Nama KK: *${namaTampil}*\n` +
@@ -605,13 +605,13 @@
                 (catatan ? `• Ket. Pengirim: ${catatan}\n` : '') +
                 `\nMohon dicek mutasinya untuk ACC pelunasan. Jazakumullah khairan.`;
 
-            const linkWA = `https://wa.me/${NO_WA_BENDAHARA}?text=${encodeURIComponent(pesanWA)}`;
+            const linkWA = `https://wa.me/${NO_WA_SEKRETARIAT}?text=${encodeURIComponent(pesanWA)}`;
 
             await Swal.fire({
                 title: 'Konfirmasi Terkirim!',
-                html: 'Data pembayaran sudah masuk ke antrean <b>Verifikasi Bendahara</b>. Bapak/Ibu juga bisa langsung mengirim notifikasi ke WA Bendahara.',
+                html: 'Data pembayaran sudah masuk ke antrean <b>Verifikasi Sekretariat DKM</b>. Bapak/Ibu juga bisa langsung mengirim notifikasi ke WA Sekretariat DKM.',
                 icon: 'success',
-                confirmButtonText: '📲 Kirim Notif WA ke Bendahara',
+                confirmButtonText: '📲 Kirim Notif WA ke Sekretariat DKM',
                 confirmButtonColor: '#25d366',
                 showCancelButton: true,
                 cancelButtonText: 'Selesai'
