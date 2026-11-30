@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pembayaran Iuran SOSKEM - Masjid Jami Al-Ikhlash</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <style>
+        :root {
+            --primary-dark: #0f2c23;
+            --primary-emerald: #134e38;
+            --accent-gold: #d4af37;
+            --bg-native: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-main: #2b3a35;
+            --border-color: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
+        body { background-color: var(--bg-native); color: var(--text-main); padding-bottom: 40px; min-height: 100vh; }
+
+        .header-bar {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-emerald) 100%);
+            color: white;
+            padding: 16px;
+            text-align: center;
+            border-bottom: 3px solid var(--accent-gold);
+            box-shadow: 0 4px 12px rgba(15, 44, 35, 0.15);
+        }
+        .header-bar img { height: 48px; width: auto; margin-bottom: 6px; border-radius: 6px; background: rgba(255,255,255,0.15); padding: 3px; }
+        .header-bar h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.4px; }
+        .header-bar p { font-size: 11px; color: #f3e5ab; margin-top: 2px; }
+
+        .container { width: 100%; max-width: 480px; margin: 0 auto; padding: 15px; }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 14px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .card h3 {
+            font-size: 13px;
+            color: var(--primary-dark);
+            font-weight: 700;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 13px;
+            background: #fff;
+        }
+        .form-control:focus { outline: none; border-color: var(--primary-emerald); }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+        .btn-primary { background: var(--primary-emerald); color: #fff; box-shadow: 0 4px 12px rgba(19, 78, 56, 0.18); }
+        .btn-primary:hover { background: #0f3d2c; }
+        .btn-gold { background: #d97706; color: #fff; }
+        .btn-outline { background: #f8fafc; color: var(--primary-dark); border: 1px solid #cbd5e1; font-size: 12px; padding: 9px; }
+        .btn-wa { background: #25d366; color: #fff; margin-top: 8px; }
+
+        .info-grid { display: grid; grid-template-columns: 110px 1fr; gap: 6px; font-size: 12px; }
+        .info-grid span.lbl { color: #64748b; font-weight: 600; }
+        .info-grid span.val { color: var(--primary-dark); font-weight: 700; }
+
+        .tw-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            background: #fff;
+        }
+        .tw-item.lunas { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; cursor: default; }
+        .tw-item.dipilih { background: #fffbeb; border-color: #fcd34d; }
+        .tw-left { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+
+        .nominal-box {
+            background: linear-gradient(135deg, #0f2c23 0%, #134e38 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+            margin: 12px 0;
+            border: 2px solid var(--accent-gold);
+        }
+        .nominal-box .label-kecil { font-size: 11px; color: #fef08a; font-weight: 600; }
+        .nominal-box .angka-besar { font-size: 26px; font-weight: 800; letter-spacing: 0.5px; margin: 4px 0; color: #ffffff; }
+        .nominal-box .rincian-unik { font-size: 11px; color: #cbd5e1; }
+        .btn-salin {
+            margin-top: 8px;
+            background: rgba(255,255,255,0.16);
+            color: #fef08a;
+            border: 1px solid rgba(212,175,55,0.6);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .qris-wrapper {
+            text-align: center;
+            background: #ffffff;
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 14px;
+            margin: 10px 0;
+        }
+        .qris-wrapper img {
+            width: 100%;
+            max-width: 260px;
+            height: auto;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        .qris-fallback {
+            display: none;
+            padding: 20px;
+            background: #fef2f2;
+            color: #991b1b;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge { padding: 3px 8px; border-radius: 10px; font-size: 10px; font-weight: 700; }
+        .badge-lunas { background: #059669; color: white; }
+        .badge-tunggak { background: #dc2626; color: white; }
+        .badge-pending { background: #d97706; color: white; }
+
+        .alert-info {
+            background: #e0f2fe;
+            border: 1px solid #bae6fd;
+            color: #0369a1;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            line-height: 1.45;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header-bar">
+    <img src="logo.png" alt="Logo DKM Jami Al-Ikhlash" onerror="this.style.display='none'">
+    <h1>SOSKEM MASJID JAMI AL-IKHLASH</h1>
+    <p>Portal Pembayaran Iuran Sosial Kematian (QRIS)</p>
+</div>
+
+<div class="container">
+
+    <!-- PENCARIAN MANUAL JIKA DIBUKA TANPA PARAMETER LINK WA -->
+    <div class="card" id="card-cari-manual">
+        <h3>🔍 Cari Data Kepesertaan</h3>
+        <div style="display: flex; gap: 6px;">
+            <input type="text" id="input-cari-kode" class="form-control" placeholder="Contoh: ISK19/004" style="text-transform: uppercase;">
+            <button type="button" class="btn btn-primary" style="width: auto; padding: 0 16px;" onclick="cariWargaManual()">Cek</button>
+        </div>
+    </div>
+
+    <!-- LOADING STATE -->
+    <div class="card" id="card-loading" style="text-align: center; padding: 25px; display: none;">
+        <p style="font-size: 13px; font-weight: 700; color: var(--primary-emerald);">⏳ Memuat data tagihan dari server...</p>
+    </div>
+
+    <!-- DETAIL TAGIHAN & QRIS -->
+    <div id="area-tagihan-warga" style="display: none;">
+
+        <!-- IDENTITAS PESERTA -->
+        <div class="card">
+            <h3>
+                <span>🪪 Identitas Peserta</span>
+                <span id="badge-status-umum" class="badge badge-tunggak">-</span>
+            </h3>
+            <div class="info-grid">
+                <span class="lbl">Kode Buku</span><span class="val" id="disp-kode">-</span>
+                <span class="lbl">Kepala Keluarga</span><span class="val" id="disp-nama">-</span>
+                <span class="lbl">Wilayah</span><span class="val" id="disp-wilayah">-</span>
+            </div>
+        </div>
+
+        <!-- STATUS ANTREAN PENDING JIKA SUDAH KONFIRMASI -->
+        <div class="card" id="card-sedang-pending" style="display: none; background: #fffbeb; border-color: #fde68a;">
+            <h3 style="color: #b45309; border-bottom-color: #fde68a;">⏳ Menunggu Verifikasi Bendahara</h3>
+            <p style="font-size: 12px; color: #78350f; line-height: 1.5;" id="teks-info-pending"></p>
+        </div>
+
+        <!-- PILIHAN TRIWULAN & QRIS PEMBAYARAN -->
+        <div class="card" id="card-pembayaran-qris">
+            <h3>📅 Rincian Triwulan Tahun Berjalan</h3>
+            <p style="font-size: 11px; color: #64748b; margin-bottom: 10px;">Centang periode triwulan yang akan dibayarkan (Rp 25.000 / Triwulan):</p>
+
+            <div id="list-triwulan-container"></div>
+
+            <!-- NOMINAL UNIK -->
+            <div id="blok-qris-aktif">
+                <div class="nominal-box">
+                    <div class="label-kecil">TOTAL TRANSFER QRIS (TERMASUK KODE UNIK)</div>
+                    <div class="angka-besar" id="disp-total-transfer">Rp 0</div>
+                    <div class="rincian-unik" id="disp-rincian-unik">Pokok Rp 0 + Kode Unik Rp 0 (Infaq Kas)</div>
+                    <button type="button" class="btn-salin" onclick="salinNominalTransfer()">📋 Salin Nominal Persis</button>
+                </div>
+
+                <div class="alert-info">
+                    💡 <b>Penting:</b> Mohon transfer sesuai nominal hingga <b>3 digit terakhir</b> agar sistem dan Bendahara DKM langsung mengenali nomor buku Bapak/Ibu tanpa perlu bertanya. Selisih kode unik otomatis dicatat sebagai <b>Infaq Kas SOSKEM</b>.
+                </div>
+
+                <!-- GAMBAR QRIS MASJID -->
+                <div class="qris-wrapper">
+                    <p style="font-size: 11px; font-weight: 700; color: var(--primary-dark); margin-bottom: 8px;">SCAN QRIS RESMI DKM MASJID JAMI AL-IKHLASH</p>
+                    <img id="img-qris-masjid" src="qris.png" alt="QRIS Masjid Jami Al-Ikhlash" onerror="this.style.display='none'; document.getElementById('qris-fallback-msg').style.display='block';">
+                    <div id="qris-fallback-msg" class="qris-fallback">
+                        ⚠️ Gambar <b>qris.png</b> belum diunggah ke server. Silakan hubungi Bendahara DKM.
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <a href="qris.png" download="QRIS_SOSKEM_Masjid_Al_Ikhlash.png" class="btn btn-outline" style="text-decoration: none;">
+                            ⬇️ Simpan Gambar QRIS ke Galeri HP
+                        </a>
+                    </div>
+                    <p style="font-size: 10px; color: #64748b; margin-top: 8px;">
+                        Buka M-Banking / DANA / GoPay / OVO / ShopeePay → Pilih Scan QRIS → Unggah dari Galeri → Masukkan nominal persis di atas.
+                    </p>
+                </div>
+
+                <!-- KONFIRMASI WARGA -->
+                <div style="margin-top: 14px; border-top: 1px solid #f1f5f9; padding-top: 12px;">
+                    <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: #334155;">
+                        Nama Pengirim / Aplikasi Pembayaran (Opsional)
+                    </label>
+                    <input type="text" id="input-catatan-pengirim" class="form-control" placeholder="Contoh: DANA a.n. H. Ahmad / BCA" style="margin-bottom: 10px;">
+
+                    <button type="button" id="btn-konfirmasi-bayar" class="btn btn-primary" onclick="kirimKonfirmasiPembayaran()">
+                        ✅ Saya Sudah Bayar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    // ==========================================
+    // KONFIGURASI FIREBASE & NOMOR WA BENDAHARA
+    // ==========================================
+    const firebaseConfig = {
+        apiKey: "AIzaSyAfI2PZ2ByQDoqzpRTCpOkdoYcbTAVBGsE",
+        authDomain: "soskem-alikhlas.firebaseapp.com",
+        databaseURL: "https://soskem-alikhlas-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "soskem-alikhlas",
+        storageBucket: "soskem-alikhlas.firebasestorage.app",
+        messagingSenderId: "661512146062",
+        appId: "1:661512146062:web:7659be94fb9bc39eea0ddf"
+    };
+
+    // Ganti dengan nomor WhatsApp Bendahara DKM (format 628...)
+    const NO_WA_DKM= "6288226165425";
+    const TARIF_PER_TRIWULAN = 25000;
+    const DAFTAR_TRIWULAN = [
+        "Triwulan 1 (Jan-Mar)",
+        "Triwulan 2 (Apr-Jun)",
+        "Triwulan 3 (Jul-Sep)",
+        "Triwulan 4 (Okt-Des)"
+    ];
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    let wargaAktif = null;
+    let periodeLunasWarga = [];
+    let periodeDipilih = [];
+    let nominalTotalAktif = 0;
+    let kodeUnikAktif = 0;
+
+    function escapeHTML(str) {
+        return String(str == null ? '' : str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    function toArray(val) {
+        if (!val) return [];
+        if (Array.isArray(val)) return val.filter(Boolean);
+        if (typeof val === 'object') return Object.values(val).filter(Boolean);
+        return [];
+    }
+
+    // Ekstrak 3 digit nomor buku sebagai kode unik (misal ISK19/004-01 -> 4)
+    function hitungKodeUnikDariBuku(kodeBuku) {
+        if (!kodeBuku) return 1;
+        const setelahSlash = kodeBuku.includes('/') ? kodeBuku.split('/')[1] : kodeBuku;
+        const nomorUrutStr = setelahSlash.split('-')[0];
+        const angka = parseInt(nomorUrutStr.replace(/\D/g, ''), 10);
+        if (isNaN(angka) || angka <= 0) return 1;
+        return angka % 1000;
+    }
+
+    function getTriwulanBerjalanIndex() {
+        const bln = new Date().getMonth() + 1;
+        if (bln <= 3) return 0;
+        if (bln <= 6) return 1;
+        if (bln <= 9) return 2;
+        return 3;
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const params = new URLSearchParams(window.location.search);
+        const kodeParam = params.get('kode');
+        if (kodeParam) {
+            document.getElementById('input-cari-kode').value = kodeParam.toUpperCase();
+            muatDataTagihanWarga(kodeParam.trim().toUpperCase());
+        }
+    });
+
+    function cariWargaManual() {
+        const input = document.getElementById('input-cari-kode').value.trim().toUpperCase();
+        if (!input) {
+            Swal.fire('Perhatian', 'Masukkan Kode Buku Anda (contoh: ISK19/004).', 'warning');
+            return;
+        }
+        muatDataTagihanWarga(input);
+    }
+
+    async function muatDataTagihanWarga(kodeCari) {
+        document.getElementById('card-loading').style.display = 'block';
+        document.getElementById('area-tagihan-warga').style.display = 'none';
+
+        try {
+            let daftarWarga = [];
+            let daftarIuran = [];
+
+            // 1. Coba baca dari node publik yang disinkronkan admin
+            const snapPublik = await db.ref('soskem_public_info').once('value');
+            if (snapPublik.exists()) {
+                const valPub = snapPublik.val();
+                daftarWarga = toArray(valPub.warga);
+                daftarIuran = toArray(valPub.iuran);
+            } else {
+                // 2. Fallback ke node utama jika publik belum terbentuk
+                const snapUtama = await db.ref('soskem_data').once('value');
+                if (snapUtama.exists()) {
+                    const valUtama = snapUtama.val();
+                    daftarWarga = toArray(valUtama.master_kk);
+                    daftarIuran = toArray(valUtama.log_iuran);
+                }
+            }
+
+            // Cari kecocokan kode buku (mendukung "ISK19/004" maupun "ISK19/004-01")
+            let ketemu = daftarWarga.find(w => w.kode && w.kode.toUpperCase() === kodeCari);
+            if (!ketemu) {
+                ketemu = daftarWarga.find(w => w.kode && w.kode.toUpperCase().startsWith(kodeCari + '-'));
+            }
+
+            document.getElementById('card-loading').style.display = 'none';
+
+            if (!ketemu) {
+                Swal.fire('Tidak Ditemukan', `Kode Buku "${escapeHTML(kodeCari)}" tidak terdaftar di database SOSKEM.`, 'error');
+                return;
+            }
+
+            wargaAktif = ketemu;
+            periodeLunasWarga = daftarIuran
+                .filter(i => i.kode && i.kode.toUpperCase() === ketemu.kode.toUpperCase())
+                .map(i => i.periode);
+
+            // Cek apakah warga ini sudah punya konfirmasi PENDING di Firebase
+            const snapPending = await db.ref('soskem_pending_qris').orderByChild('kode').equalTo(ketemu.kode).once('value');
+            let pendingList = [];
+            if (snapPending.exists()) {
+                snapPending.forEach(child => {
+                    const item = child.val();
+                    if (item && item.status === 'PENDING') pendingList.push(item);
+                });
+            }
+
+            renderTampilanWarga(pendingList);
+        } catch (err) {
+            document.getElementById('card-loading').style.display = 'none';
+            Swal.fire('Gagal Memuat', 'Periksa koneksi internet Anda: ' + err.message, 'error');
+        }
+    }
+
+    function renderTampilanWarga(pendingList) {
+        document.getElementById('area-tagihan-warga').style.display = 'block';
+
+        const namaTampil = (wargaAktif.nama && !wargaAktif.nama.startsWith('Keluarga ISK'))
+            ? wargaAktif.nama
+            : `Keluarga ${wargaAktif.kode}`;
+        const rtTampil = (wargaAktif.rt && wargaAktif.rt !== '00') ? ` / RT ${wargaAktif.rt}` : '';
+
+        document.getElementById('disp-kode').innerText = wargaAktif.kode;
+        document.getElementById('disp-nama').innerText = namaTampil;
+        document.getElementById('disp-wilayah').innerText = `${wargaAktif.rw || '-'}${rtTampil}`;
+
+        // Tampilkan notif jika ada transaksi yang sedang menunggu ACC Bendahara
+        const cardPending = document.getElementById('card-sedang-pending');
+        if (pendingList.length > 0) {
+            const p = pendingList[pendingList.length - 1];
+            cardPending.style.display = 'block';
+            document.getElementById('teks-info-pending').innerHTML =
+                `Konfirmasi transfer sebesar <b>Rp ${parseInt(p.total_transfer || 0).toLocaleString('id-ID')}</b> ` +
+                `untuk <b>${escapeHTML((p.periode_list || []).join(', '))}</b> telah diterima sistem dan sedang dicocokkan dengan mutasi QRIS oleh Bendahara.`;
+        } else {
+            cardPending.style.display = 'none';
+        }
+
+        // Susun checklist triwulan (otomatis centang yang menunggak s/d triwulan berjalan)
+        const idxBerjalan = getTriwulanBerjalanIndex();
+        periodeDipilih = [];
+
+        DAFTAR_TRIWULAN.forEach((tw, idx) => {
+            const sudahLunas = periodeLunasWarga.includes(tw);
+            if (!sudahLunas && idx <= idxBerjalan) {
+                periodeDipilih.push(tw);
+            }
+        });
+
+        // Jika semua s/d triwulan berjalan sudah lunas, tetapi masih ada triwulan berikutnya yang belum lunas, pilih 1 triwulan berikutnya sebagai opsi bayar di muka
+        if (periodeDipilih.length === 0) {
+            const belumLunasBerikutnya = DAFTAR_TRIWULAN.find(tw => !periodeLunasWarga.includes(tw));
+            if (belumLunasBerikutnya) {
+                periodeDipilih.push(belumLunasBerikutnya);
+            }
+        }
+
+        const badgeUmum = document.getElementById('badge-status-umum');
+        const adaTunggakan = DAFTAR_TRIWULAN.some((tw, idx) => idx <= idxBerjalan && !periodeLunasWarga.includes(tw));
+        if (adaTunggakan) {
+            badgeUmum.className = 'badge badge-tunggak';
+            badgeUmum.innerText = 'ADA TUNGGAKAN';
+        } else {
+            badgeUmum.className = 'badge badge-lunas';
+            badgeUmum.innerText = 'LANCAR';
+        }
+
+        renderChecklistTriwulan();
+    }
+
+    function renderChecklistTriwulan() {
+        const container = document.getElementById('list-triwulan-container');
+        container.innerHTML = '';
+
+        DAFTAR_TRIWULAN.forEach((tw, idx) => {
+            const sudahLunas = periodeLunasWarga.includes(tw);
+            const tercentang = periodeDipilih.includes(tw);
+
+            if (sudahLunas) {
+                container.innerHTML += `
+                    <div class="tw-item lunas">
+                        <div class="tw-left">
+                            <span>✅</span>
+                            <span>${escapeHTML(tw)}</span>
+                        </div>
+                        <span class="badge badge-lunas">LUNAS</span>
+                    </div>
+                `;
+            } else {
+                container.innerHTML += `
+                    <label class="tw-item ${tercentang ? 'dipilih' : ''}">
+                        <div class="tw-left">
+                            <input type="checkbox" ${tercentang ? 'checked' : ''} onchange="toggleTriwulan(${idx}, this.checked)">
+                            <span>${escapeHTML(tw)}</span>
+                        </div>
+                        <span style="font-weight: 700; color: #0f2c23;">Rp 25.000</span>
+                    </label>
+                `;
+            }
+        });
+
+        hitungTotalQRIS();
+    }
+
+    function toggleTriwulan(idx, isChecked) {
+        const tw = DAFTAR_TRIWULAN[idx];
+        if (isChecked) {
+            if (!periodeDipilih.includes(tw)) periodeDipilih.push(tw);
+        } else {
+            periodeDipilih = periodeDipilih.filter(item => item !== tw);
+        }
+        // Urutkan sesuai urutan kalender
+        periodeDipilih.sort((a, b) => DAFTAR_TRIWULAN.indexOf(a) - DAFTAR_TRIWULAN.indexOf(b));
+        renderChecklistTriwulan();
+    }
+
+    function hitungTotalQRIS() {
+        const blokQris = document.getElementById('blok-qris-aktif');
+        if (periodeDipilih.length === 0) {
+            blokQris.style.display = 'none';
+            return;
+        }
+        blokQris.style.display = 'block';
+
+        const pokok = periodeDipilih.length * TARIF_PER_TRIWULAN;
+        kodeUnikAktif = hitungKodeUnikDariBuku(wargaAktif.kode);
+        nominalTotalAktif = pokok + kodeUnikAktif;
+
+        document.getElementById('disp-total-transfer').innerText = `Rp ${nominalTotalAktif.toLocaleString('id-ID')}`;
+        document.getElementById('disp-rincian-unik').innerText =
+            `Pokok Rp ${pokok.toLocaleString('id-ID')} (${periodeDipilih.length} TW) + Kode Unik Rp ${kodeUnikAktif.toLocaleString('id-ID')} (Infaq Kas)`;
+    }
+
+    function salinNominalTransfer() {
+        if (!nominalTotalAktif) return;
+        navigator.clipboard.writeText(String(nominalTotalAktif)).then(() => {
+            Swal.fire({
+                toast: true,
+                position: 'top',
+                icon: 'success',
+                title: `Nominal ${nominalTotalAktif} disalin!`,
+                showConfirmButton: false,
+                timer: 2000
+            });
+        });
+    }
+
+    async function kirimKonfirmasiPembayaran() {
+        if (!wargaAktif || periodeDipilih.length === 0) return;
+
+        const konfirm = await Swal.fire({
+            title: 'Konfirmasi Pembayaran?',
+            html: `Pastikan Bapak/Ibu sudah menyelesaikan scan QRIS sebesar:<br><b style="font-size:18px; color:#134e38;">Rp ${nominalTotalAktif.toLocaleString('id-ID')}</b>`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#134e38',
+            confirmButtonText: 'Ya, Sudah Transfer',
+            cancelButtonText: 'Batal'
+        });
+
+        if (!konfirm.isConfirmed) return;
+
+        const btn = document.getElementById('btn-konfirmasi-bayar');
+        btn.disabled = true;
+        btn.innerText = 'Mengirim Konfirmasi...';
+
+        const catatan = document.getElementById('input-catatan-pengirim').value.trim();
+        const namaTampil = (wargaAktif.nama && !wargaAktif.nama.startsWith('Keluarga ISK'))
+            ? wargaAktif.nama
+            : `Keluarga ${wargaAktif.kode}`;
+        const pokok = periodeDipilih.length * TARIF_PER_TRIWULAN;
+
+        const payloadKonfirmasi = {
+            kode: wargaAktif.kode,
+            nama: namaTampil,
+            rw: wargaAktif.rw || '-',
+            rt: wargaAktif.rt || '00',
+            periode_list: periodeDipilih,
+            jumlah_tw: periodeDipilih.length,
+            nominal_pokok: pokok,
+            kode_unik: kodeUnikAktif,
+            total_transfer: nominalTotalAktif,
+            tanggal_bayar: new Date().toISOString().split('T')[0],
+            waktu_konfirmasi: new Date().toISOString(),
+            catatan_warga: catatan || '-',
+            status: 'PENDING'
+        };
+
+        try {
+            await db.ref('soskem_pending_qris').push(payloadKonfirmasi);
+
+            const pesanWA =
+                `Assalamu'alaikum Wr. Wb. Bendahara SOSKEM DKM Jami Al-Ikhlash,\n\n` +
+                `Saya telah melakukan pembayaran iuran SOSKEM via *QRIS* dengan rincian:\n` +
+                `• Kode Buku: *${wargaAktif.kode}*\n` +
+                `• Nama KK: *${namaTampil}*\n` +
+                `• Periode: *${periodeDipilih.join(', ')}*\n` +
+                `• Total Transfer: *Rp ${nominalTotalAktif.toLocaleString('id-ID')}*\n` +
+                (catatan ? `• Ket. Pengirim: ${catatan}\n` : '') +
+                `\nMohon dicek mutasinya untuk ACC pelunasan. Jazakumullah khairan.`;
+
+            const linkWA = `https://wa.me/${NO_WA_BENDAHARA}?text=${encodeURIComponent(pesanWA)}`;
+
+            await Swal.fire({
+                title: 'Konfirmasi Terkirim!',
+                html: 'Data pembayaran sudah masuk ke antrean <b>Verifikasi Bendahara</b>. Bapak/Ibu juga bisa langsung mengirim notifikasi ke WA Bendahara.',
+                icon: 'success',
+                confirmButtonText: '📲 Kirim Notif WA ke Bendahara',
+                confirmButtonColor: '#25d366',
+                showCancelButton: true,
+                cancelButtonText: 'Selesai'
+            }).then((res) => {
+                if (res.isConfirmed) {
+                    window.open(linkWA, '_blank');
+                }
+            });
+
+            muatDataTagihanWarga(wargaAktif.kode);
+        } catch (err) {
+            Swal.fire('Gagal Mengirim', 'Terjadi kendala koneksi: ' + err.message, 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerText = '✅ Saya Sudah Bayar';
+        }
+    }
+</script>
+</body>
+</html>
