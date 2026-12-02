@@ -465,8 +465,8 @@
                 <select id="pilihan-triwulan-cetak" class="filter-select" onchange="muatTabelMasterKK()">
                     <option value="Triwulan 1 (Jan-Mar)">TW 1 (Jan-Mar)</option>
                     <option value="Triwulan 2 (Apr-Jun)">TW 2 (Apr-Jun)</option>
-                    <option value="Triwulan 3 (Jul-Sep)" selected>TW 3 (Jul-Sep)</option>
-                    <option value="Triwulan 4 (Okt-Des)">TW 4 (Okt-Des)</option>
+                    <option value="Triwulan 3 (Jul-Sep)">TW 3 (Jul-Sep)</option>
+                    <option value="Triwulan 4 (Okt-Des)" selected>TW 4 (Okt-Des)</option>
                 </select>
             </h3>
 
@@ -546,7 +546,7 @@
                         <option value="Triwulan 1 (Jan-Mar)">Triwulan 1 (Jan-Mar)</option>
                         <option value="Triwulan 2 (Apr-Jun)">Triwulan 2 (Apr-Jun)</option>
                         <option value="Triwulan 3 (Jul-Sep)">Triwulan 3 (Jul-Sep)</option>
-                        <option value="Triwulan 4 (Okt-Des)">Triwulan 4 (Okt-Des)</option>
+                        <option value="Triwulan 4 (Okt-Des)" selected>Triwulan 4 (Okt-Des)</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -983,6 +983,8 @@
         "Triwulan 3 (Jul-Sep)",
         "Triwulan 4 (Okt-Des)"
     ];
+    // Perhitungan tunggakan dimulai dari Triwulan 4 2026 (TW 1, 2, dan 3 tidak dihitung)
+    const TRIWULAN_MULAI_TUNGGAKAN = "Triwulan 4 (Okt-Des)";
 
     let databaseKK = [];
     let databaseIuran = [];
@@ -1328,7 +1330,7 @@
         const ctx = document.getElementById('kepatuhanChart');
         if (!ctx) return;
         
-        const triwulanAktif = document.getElementById('pilihan-triwulan-cetak').value || "Triwulan 3 (Jul-Sep)";
+        const triwulanAktif = document.getElementById('pilihan-triwulan-cetak').value || TRIWULAN_MULAI_TUNGGAKAN;
         let stats = { 'RW 18': { lunas: 0, tunggak: 0 }, 'RW 19': { lunas: 0, tunggak: 0 }, 'RW 20': { lunas: 0, tunggak: 0 } };
 
         databaseKK.forEach(warga => {
@@ -1488,18 +1490,20 @@
             pesanTeks = `Assalamu'alaikum Wr. Wb.\n\nJazakumullah khairan katsiran Bpk/Ibu ${namaWarga}. Pembayaran iuran SOSKEM DKM Jami Al-Ikhlash untuk periode *${triwulanAktif}* telah kami terima dan tercatat *LUNAS* di sistem cloud kami.\n\n📋 *Rincian Setoran:*\n- Kode Buku : *${wargaWATerpilih.kode}*${infoNominal}\n- Tgl Pembayaran : *${tglPembayaran}*\n- Diterima DKM : *${tglDiterimaDKM}*\n\nSemoga menjadi amal jariyah yang barokah. Aamiin.${footerOtomatis}`;
         } 
         else if (jenis === 'tagihan') {
-            // Hitung triwulan yang menunggak s/d triwulan aktif
-            const triwulanAktif = document.getElementById('pilihan-triwulan-cetak').value || "Triwulan 3 (Jul-Sep)";
-            const idxBatas = Math.max(0, DAFTAR_TRIWULAN.indexOf(triwulanAktif));
+            // Tunggakan dimulai pada Triwulan 4 2026 (TW 1, 2, dan 3 tidak dihitung)
+            const idxMulai = Math.max(0, DAFTAR_TRIWULAN.indexOf(TRIWULAN_MULAI_TUNGGAKAN));
+            const triwulanAktif = document.getElementById('pilihan-triwulan-cetak').value || TRIWULAN_MULAI_TUNGGAKAN;
+            const idxBatas = Math.max(idxMulai, DAFTAR_TRIWULAN.indexOf(triwulanAktif));
+
             const tunggakanList = DAFTAR_TRIWULAN.filter((tw, idx) => {
-                if (idx > idxBatas) return false;
+                if (idx < idxMulai || idx > idxBatas) return false;
                 return !databaseIuran.some(i => i.kode === wargaWATerpilih.kode && i.periode === tw);
             });
 
             const jumlahTunggak = Math.max(1, tunggakanList.length);
             const kodeUnik = hitungKodeUnikDariBuku(wargaWATerpilih.kode);
             const totalBayarUnik = (jumlahTunggak * TARIF_PER_TRIWULAN) + kodeUnik;
-            const daftarPeriodeTeks = tunggakanList.length > 0 ? tunggakanList.join(', ') : triwulanAktif;
+            const daftarPeriodeTeks = tunggakanList.length > 0 ? tunggakanList.join(', ') : TRIWULAN_MULAI_TUNGGAKAN;
 
             pesanTeks =
                 `Assalamu'alaikum Wr. Wb. Bpk/Ibu ${namaWarga},\n\n` +
@@ -1673,7 +1677,7 @@
 
     function hitungStatusIuranWarga(kodeWarga, periodeKriteria) {
         if (databaseIuran.some(item => item.kode === kodeWarga && item.periode === periodeKriteria)) return 'LANCAR';
-        const triwulanAktif = document.getElementById('pilihan-triwulan-cetak').value || "Triwulan 3 (Jul-Sep)";
+        const triwulanAktif = document.getElementById('pilihan-triwulan-cetak').value || TRIWULAN_MULAI_TUNGGAKAN;
         if (periodeKriteria === triwulanAktif) return 'BERJALAN';
         return 'TUNGGAK';
     }
@@ -1860,7 +1864,7 @@
             let totalSumbangan = globalDataIuranFiltered.reduce((sum, item) => sum + parseInt(item.nominal || 0), 0);
             let targetRW = document.getElementById('filter-cetak-rw-iuran').value;
             let targetPeriode = document.getElementById('filter-cetak-periode-iuran').value;
-            if (targetPeriode === 'SEMUA') targetPeriode = document.getElementById('pilihan-triwulan-cetak').value || "Triwulan 3 (Jul-Sep)";
+            if (targetPeriode === 'SEMUA') targetPeriode = document.getElementById('pilihan-triwulan-cetak').value || TRIWULAN_MULAI_TUNGGAKAN;
             
             let wargaTerkait = databaseKK.filter(w => targetRW === 'SEMUA' || w.rw === targetRW);
             let totalWarga = wargaTerkait.length;
