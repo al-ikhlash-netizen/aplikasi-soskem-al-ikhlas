@@ -51,6 +51,7 @@
         .btn-backup-group button { flex: 1; text-align: center; padding: 8px 4px; font-size: 10px; white-space: nowrap; }
         
         .btn-ekspor-nat { background-color: #166534; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .btn-restore-nat { background-color: #d97706; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
         .btn-impor-lapangan { background-color: #0284c7; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
 
         .container { width: 100%; max-width: 600px; margin: 0 auto; padding: 15px; }
@@ -288,8 +289,10 @@
 <div class="panel-backup-native">
     <p>☁️ Firebase Cloud Sync Aktif (Data Tersimpan Online)</p>
     <div class="btn-backup-group">
-        <button class="btn-ekspor-nat" onclick="eksporBackupDataSistem()">💾 Download Backup JSON</button>
-        <button class="btn-impor-lapangan" onclick="pemicuImporLapangan()">📥 Impor Offline Lapangan</button>
+        <button class="btn-ekspor-nat" onclick="eksporBackupDataSistem()">💾 Backup JSON</button>
+        <button class="btn-restore-nat" onclick="pemicuRestoreBackup()">♻️ Restore JSON</button>
+        <button class="btn-impor-lapangan" onclick="pemicuImporLapangan()">📥 Impor Lapangan</button>
+        <input type="file" id="input-file-restore-json" accept=".json" style="display: none;" onchange="prosesRestoreBackupJSON(event)">
         <input type="file" id="input-file-lapangan-json" accept=".json" style="display: none;" onchange="prosesImporLaporanLapangan(event)">
     </div>
 </div>
@@ -2237,6 +2240,70 @@
         link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
         link.download = `Backup_Cloud_Soskem_${new Date().toISOString().split('T')[0]}.json`;
         document.body.appendChild(link); link.click(); document.body.removeChild(link);
+    }
+
+    function pemicuRestoreBackup() { document.getElementById('input-file-restore-json').click(); }
+
+    function prosesRestoreBackupJSON(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async function(evt) {
+            try {
+                const dataBackup = JSON.parse(evt.target.result);
+                if (!dataBackup || typeof dataBackup !== 'object') {
+                    Swal.fire('File Tidak Valid', 'Format file JSON tidak dikenali.', 'error');
+                    return;
+                }
+                if (dataBackup.tipe_file === "SETORAN_LAPANGAN_SOSKEM") {
+                    Swal.fire('Salah Tombol', 'File ini adalah laporan setoran lapangan. Gunakan tombol "📥 Impor Lapangan".', 'warning');
+                    return;
+                }
+                if (!Array.isArray(dataBackup.master_kk) && !Array.isArray(dataBackup.log_iuran)) {
+                    Swal.fire('File Tidak Cocok', 'File JSON tidak memiliki struktur backup SOSKEM (master_kk / log_iuran).', 'error');
+                    return;
+                }
+
+                const listKK = toArray(dataBackup.master_kk);
+                const listIuran = toArray(dataBackup.log_iuran);
+                const listKlaim = toArray(dataBackup.log_klaim);
+                const listMasukLain = toArray(dataBackup.pemasukan_lain);
+                const infoWaktu = dataBackup.waktu
+                    ? new Date(dataBackup.waktu).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+                    : '-';
+
+                const konfirm = await Swal.fire({
+                    title: 'Restore Backup ke Cloud?',
+                    html: `Data di Firebase saat ini akan digantikan dengan isi file backup:<br><br>` +
+                          `<div style="text-align:left; font-size:12px; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0;">` +
+                          `• <b>Waktu Backup:</b> ${escapeHTML(infoWaktu)}<br>` +
+                          `• <b>Master KK:</b> ${listKK.length} keluarga<br>` +
+                          `• <b>Log Iuran:</b> ${listIuran.length} catatan<br>` +
+                          `• <b>Santunan / Keluar:</b> ${listKlaim.length} catatan<br>` +
+                          `• <b>Pemasukan Lain:</b> ${listMasukLain.length} catatan` +
+                          `</div>`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d97706',
+                    confirmButtonText: 'Ya, Restore Sekarang',
+                    cancelButtonText: 'Batal'
+                });
+
+                if (!konfirm.isConfirmed) return;
+
+                databaseKK = listKK;
+                databaseIuran = listIuran;
+                databaseKlaim = listKlaim;
+                databasePemasukanLain = listMasukLain;
+
+                await simpanKeCloud();
+                Swal.fire('Restore Berhasil!', `Seluruh data (${listKK.length} KK & ${listIuran.length} log iuran) berhasil dipulihkan ke Firebase Cloud.`, 'success');
+            } catch (err) {
+                Swal.fire('Gagal Restore', 'File JSON rusak atau tidak dapat diproses: ' + err.message, 'error');
+            }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
     }
 
     function pemicuImporLapangan() { document.getElementById('input-file-lapangan-json').click(); }
