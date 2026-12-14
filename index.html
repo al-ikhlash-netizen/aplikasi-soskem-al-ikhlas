@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -1063,7 +1064,11 @@
                     </div>
                     <div class="hero-badge-warga" id="rekap-total-warga">0 KK</div>
                 </div>
-                <div class="hero-rw-sub" id="rekap-detail-rw">RW 18:0 | 19:0 | 20:0</div>
+                <div class="hero-rw-sub" id="rekap-detail-rw" style="margin-bottom: 8px;">RW 18:0 | 19:0 | 20:0</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+                    <span id="info-sync-kas-masjid" style="font-size:10px; color:#FCD34D; font-weight:600;">Belum sync Kas Masjid</span>
+                    <button type="button" onclick="bukaModalSyncKasMasjid()" style="background:rgba(245,158,11,0.2); border:1px solid rgba(245,158,11,0.5); color:#FDE68A; padding:4px 10px; border-radius:999px; font-size:10px; font-weight:700; cursor:pointer;">🔄 Sync Kas Masjid</button>
+                </div>
 
                 <div class="hero-sub-grid">
                     <div class="hero-sub-item">
@@ -1561,6 +1566,9 @@
         </div>
 
         <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase;">Backup & Sinkronisasi</div>
+        <button type="button" class="sheet-action-btn" style="border-color: #FDE68A; background: #FFFBEB;" onclick="tutupModalPengaturan(); bukaModalSyncKasMasjid();">
+            <span>🏦</span> <span>Sync Saldo Kas Masjid (V5)</span>
+        </button>
         <button type="button" class="sheet-action-btn" onclick="eksporBackupDataSistem()">
             <span>💾</span> <span>Backup JSON (Unduh Salinan Cloud)</span>
         </button>
@@ -1858,6 +1866,38 @@
     </div>
 </div>
 
+<!-- MODAL SYNC SALDO KAS MASJID -->
+<div id="modalSyncKasMasjid" class="modal center-modal" onclick="if(event.target===this) tutupModalSyncKasMasjid()">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span>🏦 Sync Saldo Kas Masjid</span>
+            <button type="button" onclick="tutupModalSyncKasMasjid()" style="background:none; border:none; font-size:18px; cursor:pointer; color:var(--text-muted);">✕</button>
+        </div>
+        <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.45;">
+            Masukkan angka rekap dari laporan <b>Kas Masjid V5</b> (Pos Rekening: Kas Soskem) agar saldo di beranda SOSKEM selalu sama persis tanpa mengganggu status iuran per-KK.
+        </p>
+        <div class="form-group">
+            <label>Total Pemasukan (Kas Masjid)</label>
+            <input type="text" id="sync-kas-masuk" class="form-control" placeholder="Rp 44.990.000" onkeyup="this.value = formatRupiahKetik(this.value, 'Rp '); hitungPreviewSyncKas();" style="font-weight:700; color:#059669;">
+        </div>
+        <div class="form-group">
+            <label>Total Pengeluaran / Santunan (Kas Masjid)</label>
+            <input type="text" id="sync-kas-keluar" class="form-control" placeholder="Rp 29.854.500" onkeyup="this.value = formatRupiahKetik(this.value, 'Rp '); hitungPreviewSyncKas();" style="font-weight:700; color:#EF4444;">
+        </div>
+        <div style="background:#F8FAFC; border:1px solid var(--border-color); border-radius:12px; padding:10px 12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:11px; font-weight:700; color:var(--text-muted);">Saldo Akhir (Otomatis)</span>
+            <strong id="sync-preview-saldo" style="font-size:15px; font-weight:800; color:var(--hero-start);">Rp 0</strong>
+        </div>
+        <div class="modal-footer" style="justify-content: space-between;">
+            <button type="button" class="btn-action-sm" onclick="nonaktifkanSyncKasMasjid()" style="background:#FEF2F2; color:#EF4444; border:1px solid #FECACA;">Reset ke Hitung App</button>
+            <div style="display:flex; gap:6px;">
+                <button type="button" class="btn-action-sm" onclick="tutupModalSyncKasMasjid()" style="background:#E2E8F0; color:#334155;">Batal</button>
+                <button type="button" class="btn-action-sm bg-excel" onclick="simpanSyncKasMasjid()">Simpan Sync</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- ============================================== -->
 <!-- SCRIPT UTAMA FIREBASE DAN LOGIKA APLIKASI -->
 <!-- ============================================== -->
@@ -2000,6 +2040,7 @@
     let databaseKlaim = [];
     let databasePemasukanLain = [];
     let antreanQRISMap = {};
+    let saldoKasMasjid = null;
 
     let indeksEditTerpilih = null;
     let wargaWATerpilih = null;
@@ -2132,6 +2173,7 @@
                 databaseIuran = toArray(dataCloud.log_iuran);
                 databaseKlaim = toArray(dataCloud.log_klaim);
                 databasePemasukanLain = toArray(dataCloud.pemasukan_lain);
+                saldoKasMasjid = dataCloud.saldo_kas_masjid || null;
             } else {
                 let localKK = toArray(JSON.parse(localStorage.getItem('soskem_master_kk')));
                 if(localKK.length > 0) {
@@ -2202,7 +2244,8 @@
             master_kk: databaseKK,
             log_iuran: databaseIuran,
             log_klaim: databaseKlaim,
-            pemasukan_lain: databasePemasukanLain
+            pemasukan_lain: databasePemasukanLain,
+            saldo_kas_masjid: saldoKasMasjid || null
         }).catch((err) => {
             Swal.fire('Gagal Menyimpan', 'Periksa izin akses atau koneksi internet: ' + err.message, 'error');
             throw err;
@@ -2788,17 +2831,81 @@
         return 'TUNGGAK';
     }
 
+    function bukaModalSyncKasMasjid() {
+        const masukDefault = (saldoKasMasjid && saldoKasMasjid.kas_masuk != null) ? saldoKasMasjid.kas_masuk : 44990000;
+        const keluarDefault = (saldoKasMasjid && saldoKasMasjid.kas_keluar != null) ? saldoKasMasjid.kas_keluar : 29854500;
+        document.getElementById('sync-kas-masuk').value = 'Rp ' + parseInt(masukDefault, 10).toLocaleString('id-ID');
+        document.getElementById('sync-kas-keluar').value = 'Rp ' + parseInt(keluarDefault, 10).toLocaleString('id-ID');
+        hitungPreviewSyncKas();
+        document.getElementById('modalSyncKasMasjid').style.display = 'flex';
+    }
+
+    function tutupModalSyncKasMasjid() {
+        document.getElementById('modalSyncKasMasjid').style.display = 'none';
+    }
+
+    function hitungPreviewSyncKas() {
+        const masuk = bersihkanFormatRupiah(document.getElementById('sync-kas-masuk').value);
+        const keluar = bersihkanFormatRupiah(document.getElementById('sync-kas-keluar').value);
+        const sisa = masuk - keluar;
+        document.getElementById('sync-preview-saldo').innerText = `Rp ${sisa.toLocaleString('id-ID')}`;
+    }
+
+    async function simpanSyncKasMasjid() {
+        const masuk = bersihkanFormatRupiah(document.getElementById('sync-kas-masuk').value);
+        const keluar = bersihkanFormatRupiah(document.getElementById('sync-kas-keluar').value);
+        const saldoAkhir = masuk - keluar;
+        const tgl = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+
+        saldoKasMasjid = {
+            aktif: true,
+            kas_masuk: masuk,
+            kas_keluar: keluar,
+            saldo_akhir: saldoAkhir,
+            updated_at: tgl
+        };
+
+        await simpanKeCloud();
+        hitungUlangKalkulasiDashboard();
+        tutupModalSyncKasMasjid();
+        Swal.fire('Tersinkronisasi!', `Saldo Beranda kini mengikuti Kas Masjid: <b>Rp ${saldoAkhir.toLocaleString('id-ID')}</b>`, 'success');
+    }
+
+    async function nonaktifkanSyncKasMasjid() {
+        saldoKasMasjid = null;
+        await simpanKeCloud();
+        hitungUlangKalkulasiDashboard();
+        tutupModalSyncKasMasjid();
+        Swal.fire('Direset', 'Saldo kembali menggunakan hitungan log aplikasi SOSKEM.', 'info');
+    }
+
     function hitungUlangKalkulasiDashboard() {
         let totalPemasukanLain = databasePemasukanLain.reduce((sum, item) => sum + (parseInt(item.nominal) || 0), 0);
         let totalIuranWarga = databaseIuran.reduce((sum, item) => sum + (parseInt(item.nominal) || 0), 0);
-        let totalKeluar = databaseKlaim.reduce((sum, item) => sum + (parseInt(item.nominal) || 0), 0);
+        let totalKeluarApp = databaseKlaim.reduce((sum, item) => sum + (parseInt(item.nominal) || 0), 0);
 
-        let totalMasuk = SALDO_AWAL_TERDAHULU + totalIuranWarga + totalPemasukanLain;
-        let sisaSaldo = totalMasuk - totalKeluar;
+        let totalMasukApp = SALDO_AWAL_TERDAHULU + totalIuranWarga + totalPemasukanLain;
+        let sisaSaldoApp = totalMasukApp - totalKeluarApp;
 
-        document.getElementById('rekap-kas-masuk').innerText = `Rp ${totalMasuk.toLocaleString('id-ID')}`;
-        document.getElementById('rekap-kas-keluar').innerText = `Rp ${totalKeluar.toLocaleString('id-ID')}`;
-        document.getElementById('rekap-saldo-inter').innerText = `Rp ${sisaSaldo.toLocaleString('id-ID')}`;
+        const infoSyncEl = document.getElementById('info-sync-kas-masjid');
+        if (saldoKasMasjid && saldoKasMasjid.aktif) {
+            document.getElementById('rekap-kas-masuk').innerText = `Rp ${parseInt(saldoKasMasjid.kas_masuk || 0, 10).toLocaleString('id-ID')}`;
+            document.getElementById('rekap-kas-keluar').innerText = `Rp ${parseInt(saldoKasMasjid.kas_keluar || 0, 10).toLocaleString('id-ID')}`;
+            document.getElementById('rekap-saldo-inter').innerText = `Rp ${parseInt(saldoKasMasjid.saldo_akhir || 0, 10).toLocaleString('id-ID')}`;
+            if (infoSyncEl) {
+                infoSyncEl.style.color = '#6EE7B7';
+                infoSyncEl.innerText = `✓ Sync Kas Masjid (${saldoKasMasjid.updated_at || '-'}) • Iuran App: Rp ${totalIuranWarga.toLocaleString('id-ID')}`;
+            }
+        } else {
+            document.getElementById('rekap-kas-masuk').innerText = `Rp ${totalMasukApp.toLocaleString('id-ID')}`;
+            document.getElementById('rekap-kas-keluar').innerText = `Rp ${totalKeluarApp.toLocaleString('id-ID')}`;
+            document.getElementById('rekap-saldo-inter').innerText = `Rp ${sisaSaldoApp.toLocaleString('id-ID')}`;
+            if (infoSyncEl) {
+                infoSyncEl.style.color = '#FCD34D';
+                infoSyncEl.innerText = `Mode Hitung App • Ketuk Sync untuk samakan dgn Kas Masjid`;
+            }
+        }
+
         document.getElementById('rekap-total-warga').innerText = `${databaseKK.length} KK`;
 
         let rw18 = databaseKK.filter(i => i.rw === 'RW 18').length;
@@ -3407,7 +3514,7 @@
     }
 
     function eksporBackupDataSistem() {
-        const data = { master_kk: databaseKK, log_iuran: databaseIuran, log_klaim: databaseKlaim, pemasukan_lain: databasePemasukanLain, waktu: new Date().toISOString() };
+        const data = { master_kk: databaseKK, log_iuran: databaseIuran, log_klaim: databaseKlaim, pemasukan_lain: databasePemasukanLain, saldo_kas_masjid: saldoKasMasjid, waktu: new Date().toISOString() };
         let link = document.createElement("a");
         link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
         link.download = `Backup_Cloud_Soskem_${new Date().toISOString().split('T')[0]}.json`;
@@ -3467,6 +3574,7 @@
                 databaseIuran = listIuran;
                 databaseKlaim = listKlaim;
                 databasePemasukanLain = listMasukLain;
+                saldoKasMasjid = dataBackup.saldo_kas_masjid || null;
 
                 await simpanKeCloud();
                 Swal.fire('Restore Berhasil!', `Seluruh data (${listKK.length} KK & ${listIuran.length} log iuran) berhasil dipulihkan ke Firebase Cloud.`, 'success');
@@ -3633,3 +3741,4 @@
 </script>
 </body>
 </html>
+```
