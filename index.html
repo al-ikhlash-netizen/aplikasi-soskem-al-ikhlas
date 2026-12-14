@@ -1874,7 +1874,7 @@
             <button type="button" onclick="tutupModalSyncKasMasjid()" style="background:none; border:none; font-size:18px; cursor:pointer; color:var(--text-muted);">✕</button>
         </div>
         <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.45;">
-            Masukkan angka rekap dari laporan <b>Kas Masjid V5</b> (Pos Rekening: Kas Soskem) agar saldo di beranda SOSKEM selalu sama persis tanpa mengganggu status iuran per-KK.
+            Tetapkan patokan awal dari laporan terakhir <b>Kas Masjid V5</b>. Setelah disimpan, setiap iuran baru, pemasukan lain, santunan, maupun pengeluaran yang dicatat di SOSKEM akan <b>otomatis</b> menambah dan mengurangi saldo secara real-time.
         </p>
         <div class="form-group">
             <label>Total Pemasukan (Kas Masjid)</label>
@@ -2857,11 +2857,18 @@
         const saldoAkhir = masuk - keluar;
         const tgl = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
 
+        const baseIuran = databaseIuran.reduce((sum, item) => sum + (parseInt(item.nominal) || 0), 0);
+        const basePemasukanLain = databasePemasukanLain.reduce((sum, item) => sum + (parseInt(item.nominal) || 0), 0);
+        const baseKeluar = databaseKlaim.reduce((sum, item) => sum + (parseInt(item.nominal) || 0), 0);
+
         saldoKasMasjid = {
             aktif: true,
             kas_masuk: masuk,
             kas_keluar: keluar,
             saldo_akhir: saldoAkhir,
+            baseline_iuran: baseIuran,
+            baseline_pemasukan_lain: basePemasukanLain,
+            baseline_keluar: baseKeluar,
             updated_at: tgl
         };
 
@@ -2889,12 +2896,23 @@
 
         const infoSyncEl = document.getElementById('info-sync-kas-masjid');
         if (saldoKasMasjid && saldoKasMasjid.aktif) {
-            document.getElementById('rekap-kas-masuk').innerText = `Rp ${parseInt(saldoKasMasjid.kas_masuk || 0, 10).toLocaleString('id-ID')}`;
-            document.getElementById('rekap-kas-keluar').innerText = `Rp ${parseInt(saldoKasMasjid.kas_keluar || 0, 10).toLocaleString('id-ID')}`;
-            document.getElementById('rekap-saldo-inter').innerText = `Rp ${parseInt(saldoKasMasjid.saldo_akhir || 0, 10).toLocaleString('id-ID')}`;
+            const baseIuran = parseInt(saldoKasMasjid.baseline_iuran || 0, 10);
+            const basePemasukanLain = parseInt(saldoKasMasjid.baseline_pemasukan_lain || 0, 10);
+            const baseKeluar = parseInt(saldoKasMasjid.baseline_keluar || 0, 10);
+
+            const deltaMasuk = (totalIuranWarga - baseIuran) + (totalPemasukanLain - basePemasukanLain);
+            const deltaKeluar = (totalKeluarApp - baseKeluar);
+
+            const totalMasukTampil = parseInt(saldoKasMasjid.kas_masuk || 0, 10) + deltaMasuk;
+            const totalKeluarTampil = parseInt(saldoKasMasjid.kas_keluar || 0, 10) + deltaKeluar;
+            const saldoTampil = totalMasukTampil - totalKeluarTampil;
+
+            document.getElementById('rekap-kas-masuk').innerText = `Rp ${totalMasukTampil.toLocaleString('id-ID')}`;
+            document.getElementById('rekap-kas-keluar').innerText = `Rp ${totalKeluarTampil.toLocaleString('id-ID')}`;
+            document.getElementById('rekap-saldo-inter').innerText = `Rp ${saldoTampil.toLocaleString('id-ID')}`;
             if (infoSyncEl) {
                 infoSyncEl.style.color = '#6EE7B7';
-                infoSyncEl.innerText = `✓ Sync Kas Masjid (${saldoKasMasjid.updated_at || '-'}) • Iuran App: Rp ${totalIuranWarga.toLocaleString('id-ID')}`;
+                infoSyncEl.innerText = `✓ Patokan ${saldoKasMasjid.updated_at || '-'} • Auto-Update Aktif`;
             }
         } else {
             document.getElementById('rekap-kas-masuk').innerText = `Rp ${totalMasukApp.toLocaleString('id-ID')}`;
