@@ -946,10 +946,21 @@
             .container { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
 
             body.mode-cetak-buku-aktif .tab-content:not(#tab-laporan),
-            body.mode-cetak-log-aktif .tab-content:not(#tab-laporan) { display: none !important; }
+            body.mode-cetak-log-aktif .tab-content:not(#tab-laporan),
+            body.mode-cetak-kas-aktif .tab-content:not(#tab-laporan) { display: none !important; }
 
             body.mode-cetak-buku-aktif #tab-laporan,
-            body.mode-cetak-log-aktif #tab-laporan { display: block !important; }
+            body.mode-cetak-log-aktif #tab-laporan,
+            body.mode-cetak-kas-aktif #tab-laporan { display: block !important; }
+
+            body.mode-cetak-kas-aktif #panel-lap-kas { display: block !important; }
+            body.mode-cetak-kas-aktif #panel-lap-buku,
+            body.mode-cetak-kas-aktif #panel-lap-log,
+            body.mode-cetak-kas-aktif #panel-lap-warga,
+            body.mode-cetak-kas-aktif #panel-lap-sk { display: none !important; }
+            body.mode-cetak-kas-aktif #print-kas-header { display: block !important; }
+            body.mode-cetak-kas-aktif #print-kas-signatures { display: flex !important; }
+            body.mode-cetak-kas-aktif .card-native.printable-panel { display: block !important; border: none !important; box-shadow: none !important; padding: 0 !important; }
 
             body.mode-cetak-buku-aktif #panel-lap-buku { display: block !important; }
             body.mode-cetak-buku-aktif #panel-lap-log,
@@ -1273,6 +1284,7 @@
             <div class="pill-scroll no-print">
                 <button type="button" class="filter-pill-btn active" onclick="pilihSubLaporan('buku', this)">📖 Buku Penagihan</button>
                 <button type="button" class="filter-pill-btn" onclick="pilihSubLaporan('log', this)">🧾 Log Setoran</button>
+                <button type="button" class="filter-pill-btn" onclick="pilihSubLaporan('kas', this)">📊 Rekap Buku Kas</button>
                 <button type="button" class="filter-pill-btn" onclick="pilihSubLaporan('warga', this)">👥 Master Warga</button>
                 <button type="button" class="filter-pill-btn" onclick="pilihSubLaporan('sk', this)">📜 SK Santunan</button>
             </div>
@@ -1418,15 +1430,132 @@
                 </div>
             </div>
 
+                        <!-- SUB-PANEL 2B: REKAPITULASI BUKU KAS (MASUK & KELUAR) -->
+            <div id="panel-lap-kas" class="laporan-subpanel">
+                <div class="card-native printable-panel">
+                    <div id="print-kas-header" style="display: none;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 15px; border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 12px;">
+                            <img src="logo.png" alt="Logo Masjid" style="height: 60px; width: auto; object-fit: contain;" onerror="this.style.display='none'">
+                            <div style="text-align: center;">
+                                <h2 style="font-size: 16px; font-weight: 800; text-transform: uppercase; margin:0;">DEWAN KEMAKMURAN MASJID (DKM) MASJID JAMI' AL-IKHLASH</h2>
+                                <p style="font-size: 10px; margin: 3px 0 0 0; color: #334155;">Kp. Ciborerang RT 001 RW 019, Desa Sangkanhurip, Kec. Katapang, Kab. Bandung 40971</p>
+                                <p style="font-size: 10px; margin: 2px 0 0 0; color: #334155;">ID Kemenag: 01.4.13.04.07.000044 | DKM Center: 0882-2616-5425</p>
+                            </div>
+                        </div>
+                        <div style="text-align: center; margin-bottom: 12px;">
+                            <h3 style="font-size: 14px; font-weight: 800; text-transform: uppercase; margin: 0;">LAPORAN REKAPITULASI BUKU KAS</h3>
+                            <p style="font-size: 11px; margin-top: 3px; font-weight: 600; color: #334155;" id="subjudul-rekap-kas">Periode: Semua Bulan | Pos Rekening: Kas Soskem</p>
+                        </div>
+                    </div>
+
+                    <div class="card-header-modern no-print">
+                        <h3>📊 Rekapitulasi Buku Kas</h3>
+                    </div>
+
+                    <div class="no-print" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+                        <select id="filter-kas-bulan" class="filter-select" onchange="muatLaporanRekapKas()">
+                            <option value="SEMUA">Semua Bulan</option>
+                            <option value="01">Januari</option>
+                            <option value="02">Februari</option>
+                            <option value="03">Maret</option>
+                            <option value="04">April</option>
+                            <option value="05">Mei</option>
+                            <option value="06">Juni</option>
+                            <option value="07">Juli</option>
+                            <option value="08">Agustus</option>
+                            <option value="09">September</option>
+                            <option value="10">Oktober</option>
+                            <option value="11">November</option>
+                            <option value="12">Desember</option>
+                        </select>
+                        <select id="filter-kas-tahun" class="filter-select" onchange="muatLaporanRekapKas()">
+                            <option value="SEMUA">Semua Tahun</option>
+                            <option value="2026" selected>Tahun 2026</option>
+                            <option value="2027">Tahun 2027</option>
+                        </select>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px;">
+                        <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:10px; padding:8px; text-align:center;">
+                            <div style="font-size:9px; font-weight:700; color:#64748B;">SALDO AWAL</div>
+                            <div id="kas-lap-awal" style="font-size:13px; font-weight:800; color:#0F172A; margin-top:2px;">Rp 0</div>
+                        </div>
+                        <div style="background:#ECFDF5; border:1px solid #A7F3D0; border-radius:10px; padding:8px; text-align:center;">
+                            <div style="font-size:9px; font-weight:700; color:#059669;">TOTAL PEMASUKAN (+)</div>
+                            <div id="kas-lap-masuk" style="font-size:13px; font-weight:800; color:#059669; margin-top:2px;">Rp 0</div>
+                        </div>
+                        <div style="background:#FEF2F2; border:1px solid #FECACA; border-radius:10px; padding:8px; text-align:center;">
+                            <div style="font-size:9px; font-weight:700; color:#EF4444;">TOTAL PENGELUARAN (-)</div>
+                            <div id="kas-lap-keluar" style="font-size:13px; font-weight:800; color:#EF4444; margin-top:2px;">Rp 0</div>
+                        </div>
+                        <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:10px; padding:8px; text-align:center;">
+                            <div style="font-size:9px; font-weight:700; color:#1D4ED8;">SALDO AKHIR</div>
+                            <div id="kas-lap-akhir" style="font-size:13px; font-weight:800; color:#1D4ED8; margin-top:2px;">Rp 0</div>
+                        </div>
+                    </div>
+
+                    <div class="no-print" style="display: flex; gap: 8px; margin-bottom: 12px;">
+                        <button type="button" onclick="unduhLaporanExcel('KAS')" class="btn-action-sm bg-excel" style="flex:1; justify-content:center;">📊 Export CSV</button>
+                        <button type="button" onclick="cetakRekapBukuKas()" class="btn-action-sm bg-print" style="flex:1; justify-content:center;">🖨️ Cetak / PDF</button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="report-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 14%; text-align: center;">TGL</th>
+                                    <th style="width: 38%;">URAIAN</th>
+                                    <th style="width: 16%; text-align: right;">MASUK</th>
+                                    <th style="width: 16%; text-align: right;">KELUAR</th>
+                                    <th style="width: 16%; text-align: right;">SALDO</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabel-rekap-buku-kas"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="print-kas-signatures" style="display: none; justify-content: space-between; margin-top: 30px; font-size: 11px; page-break-inside: avoid;">
+                        <div style="text-align: center; width: 170px;">
+                            <p>Mengetahui,<br><b>Ketua DKM Al-Ikhlash</b></p>
+                            <div style="height: 50px;"></div>
+                            <p style="text-decoration: underline; font-weight: bold;">Indra Aulia, A.Md.</p>
+                        </div>
+                        <div style="text-align: center; width: 170px;">
+                            <p>Disetujui,<br><b>Bendahara DKM</b></p>
+                            <div style="height: 50px;"></div>
+                            <p style="text-decoration: underline; font-weight: bold;">Firman Risbaya</p>
+                        </div>
+                        <div style="text-align: center; width: 170px;">
+                            <p>Katapang, <span id="tgl-cetak-kas-signature"></span><br><b>Sekretaris DKM</b></p>
+                            <div style="height: 50px;"></div>
+                            <p style="text-decoration: underline; font-weight: bold;">Ade Harya Rukmana</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- SUB-PANEL 3: LAPORAN MASTER WARGA & KARTU FISIK -->
             <div id="panel-lap-warga" class="laporan-subpanel">
                 <div class="card-native">
                     <div class="card-header-modern">
                         <h3>👥 Laporan Master Warga & Kartu</h3>
+                        <span id="badge-siap-cetak-warga" class="badge lancar">0 KK</span>
                     </div>
-                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
-                        Gunakan filter RW di bawah (atau dari tab Data KK) lalu cetak daftar resmi warga atau kartu iuran fisik ber-QR Code (4 kartu per lembar A4).
+                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5;">
+                        Pilih wilayah RW dan status di bawah ini sebelum mencetak daftar resmi warga atau kartu iuran fisik ber-QR Code (4 kartu per lembar A4).
                     </p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;">
+                        <select id="filter-rw-lap-warga" class="filter-select" onchange="sinkronFilterLapWarga()">
+                            <option value="SEMUA">Semua RW (18, 19, 20)</option>
+                            <option value="RW 18">RW 18</option>
+                            <option value="RW 19">RW 19</option>
+                            <option value="RW 20">RW 20</option>
+                        </select>
+                        <select id="filter-status-lap-warga" class="filter-select" onchange="sinkronFilterLapWarga()">
+                            <option value="SEMUA">Semua Status</option>
+                            <option value="TUNGGAKAN">Hanya Tunggakan</option>
+                        </select>
+                    </div>
                     <div style="display: flex; flex-direction: column; gap: 8px;">
                         <button type="button" onclick="unduhLaporanExcel('MASTER')" class="btn-native emerald">📊 Export CSV Master Warga</button>
                         <button type="button" onclick="cetakDataWargaKhusus()" class="btn-native">🖨️ Cetak / PDF Data Master Warga</button>
@@ -2104,6 +2233,14 @@
         document.getElementById('setor-nominal').value = 'Rp ' + angka.toLocaleString('id-ID');
     }
 
+    function sinkronFilterLapWarga() {
+        const rwLap = document.getElementById('filter-rw-lap-warga').value;
+        const stLap = document.getElementById('filter-status-lap-warga').value;
+        document.getElementById('filter-rw-master').value = rwLap;
+        document.getElementById('filter-status-cetak').value = stLap;
+        muatTabelMasterKK();
+    }
+
     function setFilterDataKK(rw, status, btnEl) {
         document.getElementById('filter-rw-master').value = rw;
         document.getElementById('filter-status-cetak').value = status;
@@ -2120,6 +2257,14 @@
         if (target) target.classList.add('active');
         if (jenis === 'buku') muatTabelMasterKK();
         if (jenis === 'log') muatTabelLogIuran();
+        if (jenis === 'kas') muatLaporanRekapKas();
+        if (jenis === 'warga') {
+            const rwMain = document.getElementById('filter-rw-master').value;
+            const stMain = document.getElementById('filter-status-cetak').value;
+            if (document.getElementById('filter-rw-lap-warga')) document.getElementById('filter-rw-lap-warga').value = rwMain;
+            if (document.getElementById('filter-status-lap-warga')) document.getElementById('filter-status-lap-warga').value = stMain;
+            muatTabelMasterKK();
+        }
     }
 
     // FUNGSI UMUM & FORMAT
@@ -2204,6 +2349,7 @@
             muatTabelMasterKK();
             muatTabelLogIuran();
             muatTabelRiwayatSantunan();
+            muatLaporanRekapKas();
             hitungDanSaringKelengkapan();
             generateKodeBukuOtomatis();
         });
@@ -2445,6 +2591,7 @@
         if (listTabID[indexTab] === 'tab-laporan') {
             muatTabelMasterKK();
             muatTabelLogIuran();
+            muatLaporanRekapKas();
         }
     }
 
@@ -2869,6 +3016,10 @@
             baseline_iuran: baseIuran,
             baseline_pemasukan_lain: basePemasukanLain,
             baseline_keluar: baseKeluar,
+            baseline_count_iuran: databaseIuran.length,
+            baseline_count_masuk: databasePemasukanLain.length,
+            baseline_count_keluar: databaseKlaim.length,
+            updated_iso: new Date().toISOString().split('T')[0],
             updated_at: tgl
         };
 
@@ -3054,6 +3205,8 @@
 
         if(!isSedangPrint) {
             document.getElementById('info-hal-master').innerText = `${totalData} Data`;
+            const badgeSiap = document.getElementById('badge-siap-cetak-warga');
+            if (badgeSiap) badgeSiap.innerText = `${totalData} KK`;
             document.getElementById('teks-hal-master').innerText = `${currentPageMaster}/${totalPages || 1}`;
             document.getElementById('btn-prev-master').disabled = currentPageMaster === 1;
             document.getElementById('btn-next-master').disabled = currentPageMaster === totalPages || totalPages === 0;
@@ -3470,9 +3623,161 @@
         });
     }
 
+    let globalDataRekapKasFiltered = [];
+
+    function muatLaporanRekapKas() {
+        const tbody = document.getElementById('tabel-rekap-buku-kas');
+        if (!tbody) return;
+
+        const filterBulan = document.getElementById('filter-kas-bulan').value;
+        const filterTahun = document.getElementById('filter-kas-tahun').value;
+
+        let barisList = [];
+        let saldoAwalDasar = 0;
+
+        if (saldoKasMasjid && saldoKasMasjid.aktif) {
+            saldoAwalDasar = parseInt(saldoKasMasjid.saldo_akhir || 0, 10);
+            const tglSync = saldoKasMasjid.updated_iso || '2026-12-14';
+
+            let listIuranBaru = [];
+            let listMasukBaru = [];
+            let listKeluarBaru = [];
+
+            if (saldoKasMasjid.baseline_count_iuran != null) {
+                listIuranBaru = databaseIuran.slice(parseInt(saldoKasMasjid.baseline_count_iuran, 10));
+                listMasukBaru = databasePemasukanLain.slice(parseInt(saldoKasMasjid.baseline_count_masuk || 0, 10));
+                listKeluarBaru = databaseKlaim.slice(parseInt(saldoKasMasjid.baseline_count_keluar || 0, 10));
+            } else {
+                // Fallback jika data Sync berasal dari versi sebelumnya tanpa baseline_count
+                listIuranBaru = databaseIuran.filter(i => (i.tanggal || '') > tglSync);
+                listMasukBaru = databasePemasukanLain.filter(p => (p.tanggal || '') > tglSync);
+                listKeluarBaru = databaseKlaim.filter(k => (k.tanggal || '') > tglSync);
+            }
+
+            listIuranBaru.forEach(i => {
+                barisList.push({ tanggal: i.tanggal || tglSync, uraian: `Iuran ${i.kode} (${i.periode})`, masuk: parseInt(i.nominal || 0, 10), keluar: 0 });
+            });
+            listMasukBaru.forEach(p => {
+                barisList.push({ tanggal: p.tanggal || tglSync, uraian: p.keterangan || 'Pemasukan Lain', masuk: parseInt(p.nominal || 0, 10), keluar: 0 });
+            });
+            listKeluarBaru.forEach(k => {
+                barisList.push({ tanggal: k.tanggal || tglSync, uraian: `${k.jenis || 'Pengeluaran'} (${k.kode || 'PUSAT'})`, masuk: 0, keluar: parseInt(k.nominal || 0, 10) });
+            });
+        } else {
+            saldoAwalDasar = SALDO_AWAL_TERDAHULU;
+            databaseIuran.forEach(i => {
+                barisList.push({ tanggal: i.tanggal || '', uraian: `Iuran ${i.kode} (${i.periode})`, masuk: parseInt(i.nominal || 0, 10), keluar: 0 });
+            });
+            databasePemasukanLain.forEach(p => {
+                barisList.push({ tanggal: p.tanggal || '', uraian: p.keterangan || 'Pemasukan Lain', masuk: parseInt(p.nominal || 0, 10), keluar: 0 });
+            });
+            databaseKlaim.forEach(k => {
+                barisList.push({ tanggal: k.tanggal || '', uraian: `${k.jenis || 'Pengeluaran'} (${k.kode || 'PUSAT'})`, masuk: 0, keluar: parseInt(k.nominal || 0, 10) });
+            });
+        }
+
+        barisList.sort((a, b) => new Date(a.tanggal) - new Date(b.tanggal));
+
+        let saldoBerjalan = saldoAwalDasar;
+        let saldoAwalPeriode = saldoAwalDasar;
+        let rowsFiltered = [];
+        let totalMasukPeriode = 0;
+        let totalKeluarPeriode = 0;
+        let sudahSetSaldoAwal = false;
+
+        barisList.forEach(item => {
+            const parts = (item.tanggal || '').split('-');
+            const thn = parts[0] || '';
+            const bln = parts[1] || '';
+
+            const cocokTahun = (filterTahun === 'SEMUA' || thn === filterTahun);
+            const cocokBulan = (filterBulan === 'SEMUA' || bln === filterBulan);
+
+            if (cocokTahun && cocokBulan) {
+                if (!sudahSetSaldoAwal) {
+                    saldoAwalPeriode = saldoBerjalan;
+                    sudahSetSaldoAwal = true;
+                }
+                saldoBerjalan = saldoBerjalan + item.masuk - item.keluar;
+                totalMasukPeriode += item.masuk;
+                totalKeluarPeriode += item.keluar;
+                rowsFiltered.push({ ...item, saldo: saldoBerjalan });
+            } else {
+                saldoBerjalan = saldoBerjalan + item.masuk - item.keluar;
+            }
+        });
+
+        if (!sudahSetSaldoAwal) saldoAwalPeriode = saldoBerjalan;
+        const saldoAkhirPeriode = saldoAwalPeriode + totalMasukPeriode - totalKeluarPeriode;
+
+        globalDataRekapKasFiltered = rowsFiltered;
+
+        document.getElementById('kas-lap-awal').innerText = `Rp ${saldoAwalPeriode.toLocaleString('id-ID')}`;
+        document.getElementById('kas-lap-masuk').innerText = `Rp ${totalMasukPeriode.toLocaleString('id-ID')}`;
+        document.getElementById('kas-lap-keluar').innerText = `Rp ${totalKeluarPeriode.toLocaleString('id-ID')}`;
+        document.getElementById('kas-lap-akhir').innerText = `Rp ${saldoAkhirPeriode.toLocaleString('id-ID')}`;
+
+        tbody.innerHTML = '';
+        if (rowsFiltered.length === 0) {
+            const infoPatokan = (saldoKasMasjid && saldoKasMasjid.aktif)
+                ? `Saldo Awal Patokan: <b>Rp ${saldoAwalPeriode.toLocaleString('id-ID')}</b> (Belum ada mutasi baru setelah Sync).`
+                : 'Belum ada mutasi pada periode ini.';
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:14px; color:#64748B; font-size:11px;">${infoPatokan}</td></tr>`;
+            return;
+        }
+
+        rowsFiltered.forEach(r => {
+            let tglSingkat = r.tanggal;
+            if (r.tanggal && r.tanggal.includes('-')) {
+                const p = r.tanggal.split('-');
+                if (p.length === 3) tglSingkat = `${p[2]}/${p[1]}`;
+            }
+            tbody.innerHTML += `
+                <tr>
+                    <td style="text-align: center; font-size: 11px;">${escapeHTML(tglSingkat)}</td>
+                    <td style="font-size: 11px;">${escapeHTML(r.uraian)}</td>
+                    <td style="text-align: right; font-size: 11px; color: #059669; font-weight: 700; white-space: nowrap;">${r.masuk > 0 ? 'Rp ' + r.masuk.toLocaleString('id-ID') : '-'}</td>
+                    <td style="text-align: right; font-size: 11px; color: #EF4444; font-weight: 700; white-space: nowrap;">${r.keluar > 0 ? 'Rp ' + r.keluar.toLocaleString('id-ID') : '-'}</td>
+                    <td style="text-align: right; font-size: 11px; font-weight: 700; white-space: nowrap;">Rp ${r.saldo.toLocaleString('id-ID')}</td>
+                </tr>
+            `;
+        });
+
+        tbody.innerHTML += `
+            <tr style="background:#F8FAFC; font-weight:800; border-top:2px solid #0F172A;">
+                <td colspan="2" style="text-align:right; font-size:11px;">TOTAL PEMASUKAN & PENGELUARAN</td>
+                <td style="text-align:right; font-size:11px; color:#059669; white-space:nowrap;">Rp ${totalMasukPeriode.toLocaleString('id-ID')}</td>
+                <td style="text-align:right; font-size:11px; color:#EF4444; white-space:nowrap;">Rp ${totalKeluarPeriode.toLocaleString('id-ID')}</td>
+                <td style="text-align:right; font-size:11px; color:#0F172A; white-space:nowrap;">Rp ${saldoAkhirPeriode.toLocaleString('id-ID')}</td>
+            </tr>
+        `;
+    }
+
+    function cetakRekapBukuKas() {
+        muatLaporanRekapKas();
+        const selectBulan = document.getElementById('filter-kas-bulan');
+        const selectTahun = document.getElementById('filter-kas-tahun');
+        const labelBulan = selectBulan.options[selectBulan.selectedIndex].text;
+        const labelTahun = selectTahun.options[selectTahun.selectedIndex].text;
+
+        document.getElementById('subjudul-rekap-kas').innerText = `Periode: ${labelBulan} (${labelTahun}) | Pos Rekening: Kas Soskem`;
+        const tglSekarang = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        if (document.getElementById('tgl-cetak-kas-signature')) {
+            document.getElementById('tgl-cetak-kas-signature').innerText = tglSekarang;
+        }
+
+        document.body.classList.add('mode-cetak-kas-aktif');
+        setTimeout(() => { window.print(); document.body.classList.remove('mode-cetak-kas-aktif'); }, 400);
+    }
+
     function unduhLaporanExcel(jenisTab) {
         let headerRow = "", isiCsv = "", fileName = "";
-        if (jenisTab === 'IURAN') {
+        if (jenisTab === 'KAS') {
+            if (globalDataRekapKasFiltered.length === 0) return Swal.fire('Info', 'Data mutasi kas kosong!', 'info');
+            headerRow = "TANGGAL,URAIAN,MASUK,KELUAR,SALDO\n";
+            globalDataRekapKasFiltered.forEach(r => isiCsv += `${r.tanggal},"${(r.uraian || '-').replace(/"/g, '""')}",${r.masuk},${r.keluar},${r.saldo}\n`);
+            fileName = `Rekap_Buku_Kas_Soskem_${new Date().toISOString().split('T')[0]}.csv`;
+        } else if (jenisTab === 'IURAN') {
             if(globalDataIuranFiltered.length === 0) return Swal.fire('Info', 'Data kosong!', 'info');
             headerRow = "TANGGAL,KODE,RW,PERIODE,NOMINAL\n";
             globalDataIuranFiltered.forEach(r => isiCsv += `${r.tanggal},${r.kode},${r.rw},${r.periode},${r.nominal}\n`);
@@ -3759,4 +4064,3 @@
 </script>
 </body>
 </html>
-```
